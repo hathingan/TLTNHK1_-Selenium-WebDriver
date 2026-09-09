@@ -1,4 +1,4 @@
-package org.example;
+package com.hathingan;
 
 public class Main {
 
