@@ -15,7 +15,10 @@ public class BaseTest {
     @BeforeMethod
     public void setUp(){
        ConfigReader.loadConfig();
-       driver = new ChromeDriver();
+       String browser = ConfigReader.get("browser");
+       if(browser.equalsIgnoreCase("chrome")){
+           driver = new ChromeDriver();
+       }
        driver.get(ConfigReader.get("baseUrl"));
 
     }
