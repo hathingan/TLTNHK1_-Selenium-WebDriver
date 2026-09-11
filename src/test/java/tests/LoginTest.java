@@ -5,30 +5,61 @@ import com.hathingan.base.BaseTest;
 import com.hathingan.pages.HomePage;
 import com.hathingan.pages.LoginPage;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.time.Duration;
 
 public class LoginTest extends BaseTest {
+    LoginPage loginPage;
+
+    @BeforeMethod
+    public void initPage (){
+        loginPage = new LoginPage(driver);
+
+    }
 
     @Test
-    public void testLoginSuccessfully(){
+    //Mơ trang đăng nhâp
+    public void showLoginPage(){
         HomePage homePage = new HomePage(driver);
-        LoginPage loginPage = new LoginPage(driver);
-
         homePage.clickIconUser();
+    }
+
+    //nhao captcha và nhấn login
+    public void enterCaptcha(){
+        WebDriverWait wait = new WebDriverWait(driver,
+                Duration.ofSeconds(60));
+        wait.until(driver->!driver.findElement(org.openqa.selenium.By.id("wpcaptcha_captcha")
+        ).getAttribute("value").isEmpty());
+        loginPage.clickLogin();
+    }
+    @Test
+    public void testLoginSuccessfully(){
+        showLoginPage();
 
         loginPage.enterUsername("abc");
         loginPage.enterPassword("123");
 
-        WebDriverWait wait = new WebDriverWait(
-                driver,
-                Duration.ofSeconds(60)
-        );
-        wait.until(driver ->!driver.findElement(org.openqa.selenium.By.id("wpcaptcha_captcha")
-        ).getAttribute("value").isEmpty());
-        loginPage.clickLogin();
+        enterCaptcha();
 
+    }
+
+    // bỏ trống dữ liệu
+    @Test
+    public void testUsernameEmpty(){
+        showLoginPage();
+        loginPage.enterUsername("");
+        loginPage.enterPassword("hathingan@123");
+        enterCaptcha();
+
+    }
+    @Test
+    public void testPasswordEmpty(){
+        showLoginPage();
+        loginPage.enterUsername("abc");
+        loginPage.enterPassword("");
+        enterCaptcha();
     }
 
 
