@@ -5,6 +5,7 @@ import com.hathingan.base.BaseTest;
 import com.hathingan.pages.HomePage;
 import com.hathingan.pages.LoginPage;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -52,6 +53,10 @@ public class LoginTest extends BaseTest {
         loginPage.enterUsername("");
         loginPage.enterPassword("hathingan@123");
         enterCaptcha();
+        Assert.assertEquals(
+                loginPage.getErrorMessage(),
+                "Thông tin đăng nhập không đúng."
+        );
 
     }
     @Test
@@ -60,7 +65,62 @@ public class LoginTest extends BaseTest {
         loginPage.enterUsername("abc");
         loginPage.enterPassword("");
         enterCaptcha();
+        Assert.assertEquals(
+                loginPage.getErrorMessage(),
+                "Thông tin đăng nhập không đúng."
+        );
+
     }
+    @Test
+    public void UsernameAndPasswordEmpty(){
+        showLoginPage();
+        loginPage.enterUsername("");
+        loginPage.enterPassword("");
+        enterCaptcha();
+        Assert.assertEquals(
+                loginPage.getErrorMessage(),
+                "Thông tin đăng nhập không đúng."
+        );
+    }
+
+
+    //nhập sai tên đăng nhập
+    @Test
+    public void testUsernameInvalid(){
+        showLoginPage();
+        loginPage.enterUsername("sai");
+        loginPage.enterPassword("matkhaudung");
+        enterCaptcha();
+        Assert.assertEquals(
+                loginPage.getErrorMessage(),
+                "Thông tin đăng nhập không đúng."
+        );
+    }
+    //nhập sai mật khẩu
+    @Test
+    public void testPasswordInvalid(){
+        showLoginPage();
+        loginPage.enterUsername("tendangnhapdung");
+        loginPage.enterPassword("sai");
+        enterCaptcha();
+        Assert.assertEquals(
+                loginPage.getErrorMessage(),
+                "Thông tin đăng nhập không đúng."
+        );
+    }
+    //nhập sai tên và mật khẩu
+    @Test
+    public void testUsernameAndPasswordInvalid(){
+        showLoginPage();
+        loginPage.enterUsername("sai");
+        loginPage.enterPassword("Matkhausai");
+        enterCaptcha();
+        Assert.assertEquals(
+                loginPage.getErrorMessage(),
+                "Thông tin đăng nhập không đúng."
+        );
+    }
+
 
 
 

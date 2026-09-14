@@ -17,6 +17,7 @@ public class LoginPage {
     private By buttonLogin = By.name("login");
     private  By inputCaptcha  =By.id("wpcaptcha_captcha");
     private By checkBoxRemember = By.id("rememberme");
+    private By loginError = By.cssSelector("div.message-container.alert-color");
 
     public LoginPage(WebDriver driver){
         this.driver = driver;
@@ -67,6 +68,12 @@ public class LoginPage {
     //ghi nhớ mật khẩu
     public void checkRemember(){
         driver.findElement(checkBoxRemember).click();
+    }
+
+    //lấy thông tin thông báo
+    public String  getErrorMessage(){
+        return driver.findElement(loginError).getText().trim();
+
     }
 
 
