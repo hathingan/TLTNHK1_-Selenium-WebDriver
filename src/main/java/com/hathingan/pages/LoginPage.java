@@ -12,12 +12,10 @@ public class LoginPage {
     private WebDriver driver ;
 
     //các thành phần của trang đangư nhập
-    private By inputUsername = By.id("username");
+    private By inputEmail = By.id("email");
     private By inputPassword = By.id("password");
-    private By buttonLogin = By.name("login");
-    private  By inputCaptcha  =By.id("wpcaptcha_captcha");
-    private By checkBoxRemember = By.id("rememberme");
-    private By loginError = By.cssSelector("div.message-container.alert-color");
+    private By buttonLogin = By.cssSelector("button.login-btn");
+    private By loginMessage = By.id("alertBox");
 
     public LoginPage(WebDriver driver){
         this.driver = driver;
@@ -33,7 +31,7 @@ public class LoginPage {
         );
 
         WebElement usernameElement = wait.until(
-                ExpectedConditions.elementToBeClickable(inputUsername)
+                ExpectedConditions.elementToBeClickable(inputEmail)
         );
 
         usernameElement.clear();
@@ -55,24 +53,15 @@ public class LoginPage {
         passwordElement.sendKeys(password);
     }
 
-
-    //nhập captcha
-    public void enterCaptcha(String captcha){
-        driver.findElement(inputCaptcha).sendKeys(captcha);
-    }
     //nhấn đăng nhập
     public void clickLogin(){
         driver.findElement(buttonLogin).click();
 
     }
-    //ghi nhớ mật khẩu
-    public void checkRemember(){
-        driver.findElement(checkBoxRemember).click();
-    }
 
     //lấy thông tin thông báo
-    public String  getErrorMessage(){
-        return driver.findElement(loginError).getText().trim();
+    public String  getLoginMessage(){
+        return driver.findElement(loginMessage).getText().trim();
 
     }
 

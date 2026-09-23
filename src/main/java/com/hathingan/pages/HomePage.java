@@ -6,7 +6,7 @@ import org.openqa.selenium.WebDriver;
 public class HomePage {
 
     private WebDriver driver ;
-    private By iconUser = By.cssSelector("a[aria-label='user button link']");
+    By loginLink = By.cssSelector("a[href$='/JSP/auth/login.jsp']");
 
     public HomePage(WebDriver driver ){
         this.driver =  driver;
@@ -14,6 +14,6 @@ public class HomePage {
     }
 
     public void clickIconUser (){
-        driver.findElement(iconUser).click();
+        driver.findElement(loginLink).click();
     }
 }

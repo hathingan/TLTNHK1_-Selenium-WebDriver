@@ -1,0 +1,104 @@
+package tests;
+
+import com.hathingan.base.BaseTest;
+import com.hathingan.pages.HomePage;
+import com.hathingan.pages.SearchPage;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+import org.testng.asserts.Assertion;
+
+public class SearchTest extends BaseTest {
+
+    private SearchPage searchPage;
+
+    @BeforeMethod
+    public void initPage (){
+        searchPage = new SearchPage(driver);
+
+    }
+
+    //TC_SEARCH_01(Từ khóa hợp lệ)
+    @Test
+    public void testKeyWordValid(){
+        searchPage.enterSearchKey("Sữa bầu");
+        searchPage.waitForSearchSuggestions();
+        searchPage.clickViewAllResults();
+        searchPage.waitForSearchResultPage();
+
+        Assert.assertTrue(
+                searchPage.isSearchResultPageDisplayed(),
+                "Không chuyển đến trang kết quả tìm kiếm"
+        );
+
+    }
+
+    //TC_SEARCH_02(Từ khóa không tồn tại)
+    @Test
+    public void testKeyWordNotExist(){
+        searchPage.enterSearchKey("abc643");
+        searchPage.waitForNoSearchResult();
+        Assert.assertTrue(searchPage.isNoSearchResult(),
+                "Không tìm thấy sản phẩm phù hợp");
+
+    }
+
+
+    //TC_SEARCH_03(Từ khóa rỗng)
+    @Test
+    public void testKeyWordEmpty(){
+        searchPage.enterSearchKey("");
+
+        searchPage.waitForSuggestionsHidden();
+
+        Assert.assertFalse(
+                searchPage.isSuggestionBoxDisplayed(),
+                "Danh sách gợi ý vẫn được hiển thị khi từ khóa rỗng"
+        );
+
+    }
+
+    //TC_SEARCH_04 (Từ khóa chỉ có một phần)
+    @Test
+    public void testKeyWordPartial(){
+        searchPage.enterSearchKey("bột");
+
+        searchPage.waitForSearchSuggestions();
+
+        Assert.assertTrue(
+                searchPage.hasSearchSuggestions(),
+                "Không hiển thị sản phẩm gợi ý"
+        );
+
+    }
+
+    //TC_SEARCH_05(Từ khoá chỉ có một ký tự)
+    @Test
+    public void testKeyWordOneCharacter(){
+        searchPage.enterSearchKey("S");
+
+        searchPage.waitForSuggestionsHidden();
+
+        Assert.assertFalse(
+                searchPage.isSuggestionBoxDisplayed(),
+                "Danh sách gợi ý vẫn được hiển thị với từ khóa chỉ có một ký tự"
+        );
+
+    }
+    //TC_SEARCH_06(Từ khóa chứa khoảng trắng giữa các ký tự. Ví dụ: s u a, )
+    @Test
+    public void testKeyWordWhiteSpace(){
+
+        searchPage.enterSearchKey("s ư a");
+
+        searchPage.waitForNoSearchResult();
+
+        Assert.assertTrue(
+                searchPage.isNoSearchResult(),
+                "Không hiển thị thông báo khi từ khóa chứa khoảng trắng giữa các ký tự"
+        );
+
+
+    }
+
+}
