@@ -13,16 +13,23 @@ public class BaseTest {
 
     //khởi tạo trình duyệt trước test
     @BeforeMethod
-    public void setUp(){
-       ConfigReader.loadConfig();
-       driver = new ChromeDriver();
-       driver.get(ConfigReader.get("baseUrl"));
+    public void setUp() {
+        ConfigReader.loadConfig();
+        String browser = ConfigReader.get("browser");
+        if (browser.equalsIgnoreCase("chrome")) {
+            driver = new ChromeDriver();
+        }
+        driver.get(ConfigReader.get("baseUrl"));
 
     }
+
     @AfterMethod
-    public void tearDown(){
-        driver.quit();
+    public void tearDown() throws InterruptedException {
+        Thread.sleep(5000);
+        {
+            driver.quit();
+        }
+
+
     }
-
-
 }
