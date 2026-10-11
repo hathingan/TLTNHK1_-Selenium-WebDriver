@@ -43,7 +43,7 @@ jobs:
 
       - name: Run Selenium tests
         env:
-          TEST_USERNAME: ${{ secrets.TEST_EMAIL }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
         run: mvn -B clean test
 
