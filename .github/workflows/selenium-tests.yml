@@ -45,6 +45,10 @@ jobs:
         env:
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          VNPAY_CARD_NUMBER: ${{ secrets.VNPAY_CARD_NUMBER }}
+          VNPAY_CARD_HOLDER: ${{ secrets.VNPAY_CARD_HOLDER }}
+          VNPAY_CARD_DATE: ${{ secrets.VNPAY_CARD_DATE }}
+          VNPAY_OTP: ${{ secrets.VNPAY_OTP }}
         run: mvn -B clean test
 
       - name: Generate Surefire HTML report
