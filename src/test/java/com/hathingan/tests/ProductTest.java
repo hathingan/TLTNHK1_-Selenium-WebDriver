@@ -1,4 +1,4 @@
-package tests;
+package com.hathingan.tests;
 
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.ProductDetailPage;

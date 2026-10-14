@@ -1,7 +1,8 @@
-package tests;
+package com.hathingan.tests;
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.HomePage;
 import com.hathingan.pages.LoginPage;
+import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -30,8 +31,8 @@ public class LoginTest extends BaseTest {
     @Test
     public void testLoginSuccessfully(){
         showLoginPage();
-        loginPage.enterUsername("hathingan879@gmail.com");
-        loginPage.enterPassword("Hathingan@13");
+        loginPage.enterUsername(ConfigReader.get("test.email"));
+        loginPage.enterPassword(ConfigReader.get("test.password"));
         loginPage.clickLogin();
         Assert.assertEquals(loginPage.getLoginMessage(),
                 "Đăng nhập thành công");
@@ -44,7 +45,7 @@ public class LoginTest extends BaseTest {
     public void testEmailInvalid(){
         showLoginPage();
         loginPage.enterUsername("hathingan567@gmail.com");
-        loginPage.enterPassword("Hathingan@13");
+        loginPage.enterPassword("test.password");
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
@@ -56,7 +57,7 @@ public class LoginTest extends BaseTest {
     @Test
     public void testPasswordInvalid(){
         showLoginPage();
-        loginPage.enterUsername("hathingan879@gmail.com");
+        loginPage.enterUsername("test.email");
         loginPage.enterPassword("Matkhausai");
         loginPage.clickLogin();
         Assert.assertEquals(
@@ -71,11 +72,11 @@ public class LoginTest extends BaseTest {
     public void UserEmpty(){
         showLoginPage();
         loginPage.enterUsername("");
-        loginPage.enterPassword("Hathingan@13");
+        loginPage.enterPassword("test.password");
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
-                "Vui lòng nhập đầy đủ thông tin! "
+                "Vui lòng nhập đầy đủ thông tin!"
         );
     }
 
@@ -84,12 +85,12 @@ public class LoginTest extends BaseTest {
     @Test
     public void testPasswordEmty(){
         showLoginPage();
-        loginPage.enterUsername("hathingan879@gmail.com");
+        loginPage.enterUsername("test.email");
         loginPage.enterPassword("");
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
-                "Thông tin đăng nhập không đúng."
+                "Vui lòng nhập đầy đủ thông tin!"
         );
     }
 
@@ -102,7 +103,7 @@ public class LoginTest extends BaseTest {
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
-                "Thông tin đăng nhập không đúng."
+                "Vui lòng nhập đầy đủ thông tin!"
         );
     }
 

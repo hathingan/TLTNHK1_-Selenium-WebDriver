@@ -1,5 +1,6 @@
 package com.hathingan.pages;
 
+import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedCondition;
@@ -17,13 +18,9 @@ public class ProductPage {
     private By productDetailLinks = By.cssSelector(".pl-grid .pl-card-name");
 
     private By productImages = By.cssSelector(".pl-grid .pl-card-img img");
-            
     private By productNames = By.cssSelector(".pl-grid .pl-card-name");
-            
     private By productPrices = By.cssSelector(".pl-grid .pl-new-price");
-            
-    private By addToCartButtons = By.cssSelector(".pl-grid .addToCartBtn");
-            
+
     private WebDriver driver ;
     
     private WebDriverWait wait;
@@ -51,6 +48,12 @@ public class ProductPage {
        wait.until(ExpectedConditions.elementToBeClickable(productDetailLinks));
        driver.findElements(productDetailLinks).get(0).click();
     }
+
+    public void clickProduct(int index) {
+        wait.until(ExpectedConditions.elementToBeClickable(productDetailLinks));
+        driver.findElements(productDetailLinks).get(index).click();
+    }
+
     // lấy giá sản phẩm đầu
     public String getPriceOfFirstProduct(){
         return driver.findElements(productPrices).get(0).getText();
@@ -59,8 +62,7 @@ public class ProductPage {
         return driver.findElements(productImages).get(0).getAttribute("src");
     }
     public void openProductList() {
-        driver.get(
-                "http://localhost:8080/project_Web_exploded/san-pham"
+        driver.get(ConfigReader.getUrl("productListPath")
         );
     }
 

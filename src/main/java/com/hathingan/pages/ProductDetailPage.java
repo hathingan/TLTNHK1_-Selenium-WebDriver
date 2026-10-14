@@ -26,6 +26,18 @@ public class ProductDetailPage {
     private By nutritionTable = By.cssSelector(".pd-nutri-table");
 
     private By nutritionRows = By.cssSelector(".pd-nutri-table .pd-nutri-row");
+    //thêm vào giỏ hàng
+    private By buttonAddToCart = By.id("addToCartBtn");
+    private By quantity = By.id("quantity");
+    private By quantityBox = By.cssSelector(".qty-input-box");
+    private By buttonDecrease = By.cssSelector(".qty-input-box button[onclick='decreaseQty()']");
+    private By buttonincrease = By.cssSelector(".qty-input-box button[onclick='increaseQty()']");
+
+    //thông báo đạt số lượng tối đa
+    private By quantityLimitTitle = By.xpath("//*[normalize-space()='Đã đạt số lượng tối đa']");
+
+    private By quantityLimitMessage = By.xpath("//*[normalize-space()='Không thể chọn thêm.']");
+    private By stockNotEnoughWarning = By.xpath("//*[normalize-space()='Kho không đủ hàng']");
     private WebDriver driver;
     private WebDriverWait wait;
 
@@ -41,8 +53,9 @@ public class ProductDetailPage {
 
     }
 
-    public String getProductName (){
-     return  driver.findElement(productName).getText();
+    public String getProductName() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(productName)
+        ).getText().trim();
     }
     public String getProductPrice(){
         return driver.findElement(productPrice).getText();
@@ -102,4 +115,75 @@ public class ProductDetailPage {
                 .anyMatch(WebElement::isDisplayed);
     }
 
+   //lấy số lượng
+    public int getQuantity(){
+        return Integer.parseInt(driver.findElement(quantity).getAttribute("value"));
+    }
+
+    public void setQuantity(int value) {
+        WebElement input = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(quantity)
+        );
+
+        input.clear();
+        input.sendKeys(String.valueOf(value));
+    }
+
+    //tăng số lượng
+    public void clickIncreaseQuantity(){
+       wait.until(ExpectedConditions.elementToBeClickable(buttonincrease)).click();
+
+    }
+
+    public void increaseQuantityToStock() {
+        int stock = getStock();
+        int currentQuantity = getQuantity();
+
+        for (int i = currentQuantity; i < stock; i++) {
+            clickIncreaseQuantity();
+        }
+    }
+    //giảm số lượng
+    public void clickDecreaseQuantity(){
+        wait.until(ExpectedConditions.elementToBeClickable(buttonDecrease)).click();
+
+    }
+
+    //thêm giảo hàng
+    public void clickAddToCart() {
+        wait.until(
+                ExpectedConditions.elementToBeClickable(buttonAddToCart)
+        ).click();
+    }
+    //lấy số lượng tồn kho
+    public int getStock() {
+        String stock = wait.until(
+                ExpectedConditions.presenceOfElementLocated(quantityBox)
+        ).getAttribute("data-stock");
+        return Integer.parseInt(stock);
+    }
+
+    //lấy nội dung thông báo
+    public String getQuantityLimitWarning() {
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(quantityLimitTitle)
+        ).getText().trim();
+    }
+    public void waitForQuantityLimitWarning() {
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(quantityLimitTitle)
+        );
+    }
+
+    public void waitForStockNotEnoughWarning() {
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(stockNotEnoughWarning)
+        );
+    }
+
+    public String getStockNotEnoughWarning() {
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(stockNotEnoughWarning)
+        ).getText().trim();
+    }
 }
