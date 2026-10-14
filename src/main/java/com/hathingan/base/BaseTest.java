@@ -16,10 +16,17 @@ public class BaseTest {
     public void setUp() {
         ConfigReader.loadConfig();
         String browser = ConfigReader.get("browser");
+        String baseUrl = ConfigReader.get("baseUrl");
+        String homeUrl = ConfigReader.getUrl("homePath");
+
+        // In cấu hình để kiểm tra trên log GitHub Actions
+        System.out.println("[CONFIG] baseUrl = " + baseUrl);
+        System.out.println("[CONFIG] homeUrl = " + homeUrl);
+
         if (browser.equalsIgnoreCase("chrome")) {
             driver = new ChromeDriver();
         }
-        driver.get(ConfigReader.get("baseUrl"));
+        driver.get(ConfigReader.getUrl("homePath"));
 
     }
 
