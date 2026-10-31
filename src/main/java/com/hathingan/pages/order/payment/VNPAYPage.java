@@ -33,6 +33,12 @@ public class VNPAYPage {
 
     private By ncbBank = By.id("NCB");
 
+    private By cancelPayment = By.xpath(
+            "//a[contains(normalize-space(.), 'Hủy giao dịch')]"
+                    + " | //button[contains(normalize-space(.), 'Hủy giao dịch')]"
+                    + " | //a[contains(normalize-space(.), 'Hủy thanh toán')]"
+                    + " | //button[contains(normalize-space(.), 'Hủy thanh toán')]"
+    );
     public VNPAYPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
@@ -72,6 +78,10 @@ public class VNPAYPage {
 
     public void clickConfirm(){
         wait.until(ExpectedConditions.elementToBeClickable(btnConfirm)).click();
+    }
+    // Chờ và nhấn nút hủy giao dịch
+    public void clickCancelPayment() {
+        wait.until(ExpectedConditions.elementToBeClickable(cancelPayment)).click();
     }
 
 

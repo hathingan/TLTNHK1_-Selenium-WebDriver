@@ -28,7 +28,7 @@ public class PaymentSuccessPage {
         );
     }
 
-    public void waitForSuccessPage() {
+    public void waitForPaymentSuccessPage() {
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(successTitle)
         );
@@ -46,10 +46,6 @@ public class PaymentSuccessPage {
     }
 
     public void clickViewOrderDetail() {
-        wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        viewOrderDetailButton
-                )
-        ).click();
+        wait.until(ExpectedConditions.elementToBeClickable(viewOrderDetailButton)).click();
     }
 }
