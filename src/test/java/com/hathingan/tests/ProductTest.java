@@ -1,8 +1,8 @@
 package com.hathingan.tests;
 
 import com.hathingan.base.BaseTest;
-import com.hathingan.pages.ProductDetailPage;
-import com.hathingan.pages.ProductPage;
+import com.hathingan.pages.product.ProductDetailPage;
+import com.hathingan.pages.product.ProductPage;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -18,7 +18,7 @@ public class ProductTest extends BaseTest {
         detailPage = new ProductDetailPage(driver);
 
     }
-    //TC_PRODUCT_01(Mở trang chi tiết của sane pahamr được chọn)
+    //TC_PRODUCT_01(Mở trang chi tiết của sane phẩm được chọn)
     @Test
     public void testShowDetailPage(){
         productPage.openProductList();
@@ -72,11 +72,14 @@ public class ProductTest extends BaseTest {
 
         productPage.openProductList();
         productPage.waitForProducts();
-        productPage.clickFirstProduct();
+
 
         String productName = productPage.getFirstProductName();
         String productPrice = productPage.getPriceOfFirstProduct();
         String productImage = productPage.getMainImageOfFirstProduct();
+
+        productPage.clickFirstProduct();
+
         Assert.assertEquals(productName, detailPage.getProductName(),"Tên sản phẩm không khớp");
         Assert.assertEquals(productPrice, detailPage.getProductPrice(),"Giá sản phẩm không khớp");
         Assert.assertEquals(productImage, detailPage.getMainImageSrc(),"Ảnh sản phẩm không khớp");

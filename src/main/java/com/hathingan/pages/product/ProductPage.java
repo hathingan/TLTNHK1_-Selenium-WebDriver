@@ -1,4 +1,4 @@
-package com.hathingan.pages;
+package com.hathingan.pages.product;
 
 import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.By;
@@ -33,6 +33,7 @@ public class ProductPage {
     //chờ tải danh sách sản phẩm
     public void waitForProducts(){
         wait.until(ExpectedConditions.visibilityOfElementLocated(productGrid));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(productCards));
     }
     //kiểm tra có sản phẩm không
     public boolean isHasProduct(){

@@ -3,11 +3,15 @@ package com.hathingan.pages.order;
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CheckoutPage {
     private WebDriver driver;
@@ -29,7 +33,24 @@ public class CheckoutPage {
     //nút đặt hàng
     private By buttonOrder = By.cssSelector("button.ck-order-btn");
 
+    //thông báo yêu cầu nhập địa chỉ
+    private By addressMess = By.cssSelector(".ck-alert[role='alert']");
+    //gợi ý khi người dùng chưa có địa chỉ
+    private By noAddressHint = By.cssSelector(".ck-hint-box");
 
+    //link thêm địa chỉ
+    private By addressLink = By.cssSelector(".ck-hint-box a");
+
+    //phần thông tin sản phẩm
+    private By sumProductNames = By.cssSelector(".ck-sum-item__name");
+
+    private By sumQuantities = By.cssSelector(".ck-sum-item__qty");
+
+    private By sumSubtotals = By.cssSelector(".ck-sum-item__price");
+
+    private By sumAddress = By.cssSelector(".ck-addr-display__addr");
+
+    private By sumTotal = By.id("ckTotalDisplay");
     public CheckoutPage(WebDriver driver) {
         this.driver = driver;
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -114,5 +135,105 @@ public class CheckoutPage {
             return false;
         }
 
+    }
+    //chờ thông báo nhập địa chỉ
+    public String waitForMessageEnterAddress(){
+        WebElement mess =  wait.until(ExpectedConditions.visibilityOfElementLocated(addressMess));
+         return mess.getText().trim();
+
+    }
+
+    //kiểm tra giao diện hiênr thị thông báo nhập địa chỉ
+    public boolean isNoAddressHintDisplayed(){
+        return !driver.findElements(noAddressHint).isEmpty() && driver.findElement(noAddressHint).isDisplayed();
+    }
+
+    //nhấn thêm địa chỉ mới
+    public void clickAddressLink(){
+        wait.until(ExpectedConditions.elementToBeClickable(addressLink)).click();
+    }
+
+    //lấy tên danh sách sản phẩm
+    public List<String> getSumProductNames(){
+
+        return getTexts(sumProductNames);
+    }
+
+    public List<String> getSummaryQuantities() {
+        return getTexts(sumQuantities);
+    }
+
+    // lấy thành tiền của từng sản phẩm
+    public List<String> getSummarySubtotals() {
+        return getTexts(sumSubtotals);
+    }
+
+    // lấy địa chỉ giao hàng đang hiển thị
+    public String getSummaryAddress() {
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(sumAddress)
+        ).getText().trim();
+    }
+
+    // lấy tổng tiền đơn hàng
+    public String getSummaryTotal() {
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(sumTotal)
+        ).getText().trim();
+    }
+
+
+    private List<String> getTexts(By locator) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        List<String> texts = new ArrayList<>();
+        for (WebElement element : driver.findElements(locator)) {
+            texts.add(element.getText().trim());
+        }
+
+        return texts;
+    }
+
+
+    // chuẩn hóa tiền để bỏ dấu chấm, dấu phẩy, ký hiệu ₫
+    public String normalizeMoney(String value) {
+        return value == null
+                ? ""
+                : value.replaceAll("\\D", "");
+    }
+
+    public List<String> normalizeMoneyList(List<String> values) {
+        List<String> normalized = new ArrayList<>();
+
+        for (String value : values) {
+            normalized.add(normalizeMoney(value));
+        }
+
+        return normalized;
+    }
+
+    // Chuẩn hóa khoảng trắng để so sánh địa chỉ
+    public String normalizeText(String value) {
+        return value == null
+                ? ""
+                : value.trim().replaceAll("\\s+", " ");
+    }
+
+    public String submitCodOrderAndGetId(CheckoutPage checkoutPage) {
+        orderWithCOD();
+        wait.until(
+                ExpectedConditions.urlContains("/dat-hang-thanh-cong")
+        );
+
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern
+                        .compile("[?&]orderId=(\\d+)")
+                        .matcher(driver.getCurrentUrl());
+
+        Assert.assertTrue(
+                matcher.find(),
+                "Không tìm thấy orderId trên URL đặt hàng thành công."
+        );
+
+        return matcher.group(1);
     }
 }

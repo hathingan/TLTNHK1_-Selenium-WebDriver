@@ -1,9 +1,6 @@
-package com.hathingan.pages.order;
+package com.hathingan.pages.order.payment;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -33,6 +30,25 @@ public class VNPAYPage {
 
     private By ncbBank = By.id("NCB");
 
+    private By cancelPayment = By.xpath(
+            "//a[contains(normalize-space(.), 'Hủy')]"
+                    + " | //button[contains(normalize-space(.), 'Hủy giao dịch')]"
+                    + " | //a[contains(normalize-space(.), 'Hủy')]"
+                    + " | //button[contains(normalize-space(.), 'Hủy thanh toán')]"
+    );
+    //hộp thoại xác nhận hủy
+    private By cancelConfirmationDialog = By.xpath(
+            "//div[contains(@class,'modal-content')]"
+                    + "[.//h2[contains(@class,'modal-title') "
+                    + "and normalize-space()='Hủy thanh toán']]"
+    );
+    //nút xác nhận hủy
+    private By confirmCancelButton = By.xpath(
+            "//div[contains(@class,'modal-content')]"
+                    + "[.//h2[normalize-space()='Hủy thanh toán']]"
+                    + "//a[@onclick='cancelConfirm()']"
+                    + "[.//span[normalize-space()='Xác nhận hủy']]"
+    );
     public VNPAYPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
@@ -72,6 +88,10 @@ public class VNPAYPage {
 
     public void clickConfirm(){
         wait.until(ExpectedConditions.elementToBeClickable(btnConfirm)).click();
+    }
+    // Chờ và nhấn nút hủy giao dịch
+    public void clickCancelPayment() {
+        wait.until(ExpectedConditions.elementToBeClickable(cancelPayment)).click();
     }
 
 
@@ -113,9 +133,6 @@ public class VNPAYPage {
                         ncbBank
                 )
         );
-
-        // Click thông qua JS để tránh trường hợp element
-        // nằm trong vùng bị overlay hoặc animation
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].click();",
                 bank
@@ -140,6 +157,21 @@ public class VNPAYPage {
 
         return url.contains("vnp_ResponseCode=00")
                 || url.contains("vnp_ResponseCode%3D00");
+    }
+
+    public void waitForCancelConfirmationAndClickCancel() {
+        // Chờ hộp thoại "Hủy thanh toán" xuất hiện
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        cancelConfirmationDialog
+                )
+        );
+        // Chờ nút "Xác nhận hủy" có thể nhấn được rồi nhấn
+        wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        confirmCancelButton
+                )
+        ).click();
     }
 }
 
