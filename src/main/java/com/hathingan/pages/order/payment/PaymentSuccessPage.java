@@ -1,4 +1,4 @@
-package com.hathingan.pages.order;
+package com.hathingan.pages.order.payment;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;

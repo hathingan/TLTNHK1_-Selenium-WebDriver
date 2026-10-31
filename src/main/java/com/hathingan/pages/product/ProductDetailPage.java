@@ -1,4 +1,4 @@
-package com.hathingan.pages;
+package com.hathingan.pages.product;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;

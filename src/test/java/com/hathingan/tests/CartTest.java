@@ -2,8 +2,8 @@ package com.hathingan.tests;
 
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.CartPage;
-import com.hathingan.pages.ProductDetailPage;
-import com.hathingan.pages.ProductPage;
+import com.hathingan.pages.product.ProductDetailPage;
+import com.hathingan.pages.product.ProductPage;
 import com.hathingan.utils.ConfigReader;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -517,7 +517,7 @@ public class CartTest extends BaseTest {
         Assert.assertEquals(
                 cartPage.getQuantity(0),
                 1,
-                "số lượng không giảm từ 2 xuống 1"
+                "Số lượng không giảm từ 2 xuống 1"
         );
 
         // kiểm tra tổng tiền được tính lại
@@ -525,7 +525,7 @@ public class CartTest extends BaseTest {
 
         Assert.assertTrue(
                 totalAfter < totalBefore,
-                "tổng tiền chưa được giảm sau khi giảm số lượng"
+                "Tổng tiền chưa được giảm sau khi giảm số lượng"
         );
     }
     //TC_CART_11(Tăng số lượng sản phẩm trong giỏ. Ví dụ sữa bầu có số lượng từ 1 thành 2)
@@ -543,14 +543,14 @@ public class CartTest extends BaseTest {
         // kiểm tra sản phẩm đủ tồn kho để tăng lên 2
         Assert.assertTrue(
                 stock >= 2,
-                "tồn kho không đủ để thực hiện test"
+                "Tồn kho không đủ để thực hiện test"
         );
 
         // đảm bảo số lượng ban đầu là 1
         Assert.assertEquals(
                 detailPage.getQuantity(),
                 1,
-                "số lượng ban đầu không phải 1"
+                "Số lượng ban đầu không phải 1"
         );
 
         // thêm sản phẩm vào giỏ
@@ -564,13 +564,13 @@ public class CartTest extends BaseTest {
         Assert.assertEquals(
                 cartPage.getProductName(0),
                 productName,
-                "sản phẩm trong giỏ không đúng"
+                "Sản phẩm trong giỏ không đúng"
         );
 
         Assert.assertEquals(
                 cartPage.getQuantity(0),
                 1,
-                "số lượng ban đầu trong giỏ không phải 1"
+                "Số lượng ban đầu trong giỏ không phải 1"
         );
 
         // ghi nhận tổng tiền trước khi tăng
@@ -586,13 +586,13 @@ public class CartTest extends BaseTest {
         Assert.assertEquals(
                 cartPage.getQuantity(0),
                 2,
-                "số lượng sản phẩm không tăng từ 1 lên 2"
+                "Số lượng sản phẩm không tăng từ 1 lên 2"
         );
         double totalAfter = cartPage.getCartTotalAmount();
         // kiểm tra tổng tiền tăng sau khi tăng số lượng
         Assert.assertTrue(
                 totalAfter > totalBefore,
-                "tổng tiền chưa được tính lại sau khi tăng số lượng"
+                "Tổng tiền chưa được tính lại sau khi tăng số lượng"
         );
     }
 

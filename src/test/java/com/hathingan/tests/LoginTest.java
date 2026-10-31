@@ -35,7 +35,7 @@ public class LoginTest extends BaseTest {
         loginPage.enterPassword(ConfigReader.get("test.password"));
         loginPage.clickLogin();
         Assert.assertEquals(loginPage.getLoginMessage(),
-                "Đăng nhập thành công");
+                "Đăng nhập thành công!");
 
 
     }
@@ -45,7 +45,7 @@ public class LoginTest extends BaseTest {
     public void testEmailInvalid(){
         showLoginPage();
         loginPage.enterUsername("hathingan567@gmail.com");
-        loginPage.enterPassword("test.password");
+        loginPage.enterPassword(ConfigReader.get("test.password"));
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
@@ -57,12 +57,12 @@ public class LoginTest extends BaseTest {
     @Test
     public void testPasswordInvalid(){
         showLoginPage();
-        loginPage.enterUsername("test.email");
+        loginPage.enterUsername(ConfigReader.get("test.email"));
         loginPage.enterPassword("Matkhausai");
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
-                "Thông tin đăng nhập không đúng."
+                "Sai thông tin đăng nhập! Còn 2 lần thử"
         );
 
     }
@@ -72,7 +72,7 @@ public class LoginTest extends BaseTest {
     public void UserEmpty(){
         showLoginPage();
         loginPage.enterUsername("");
-        loginPage.enterPassword("test.password");
+        loginPage.enterPassword(ConfigReader.get("test.password"));
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
@@ -85,7 +85,7 @@ public class LoginTest extends BaseTest {
     @Test
     public void testPasswordEmty(){
         showLoginPage();
-        loginPage.enterUsername("test.email");
+        loginPage.enterUsername(ConfigReader.get("test.email"));
         loginPage.enterPassword("");
         loginPage.clickLogin();
         Assert.assertEquals(

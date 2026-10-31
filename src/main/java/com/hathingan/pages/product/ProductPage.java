@@ -1,4 +1,4 @@
-package com.hathingan.pages;
+package com.hathingan.pages.product;
 
 import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.By;
