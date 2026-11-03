@@ -4,10 +4,12 @@ import com.hathingan.base.BaseTest;
 import com.hathingan.pages.LoginPage;
 import com.hathingan.pages.admin.AdminCustomerPage;
 import com.hathingan.utils.ConfigReader;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
@@ -35,14 +37,20 @@ public class AdminCustomerTest extends BaseTest {
         );
     }
 
+    //mở trang quản lý
+    public void openAdMinCustomerPage(){
+        adminCustomerPage.openAdminCustomer();
+        adminCustomerPage.waitForAdminCustomer();
+    }
+
+
     // TC_ADMIN_CUSTOMER_01(Admin mở danh sách và kiểm tra thông tin khách hàng)
     @Test
     public void testAdminViewCustomerList() {
         login();
 
         // mở trang quản lý khách hàng
-        adminCustomerPage.openAdminCustomer();
-        adminCustomerPage.waitForAdminCustomer();
+        openAdMinCustomerPage();
 
         //kiểm tra tiêu đề trang
         Assert.assertEquals(
@@ -132,8 +140,7 @@ public class AdminCustomerTest extends BaseTest {
         login();
 
         //mở trang quản lý khách hàng
-        adminCustomerPage.openAdminCustomer();
-        adminCustomerPage.waitForAdminCustomer();
+        openAdMinCustomerPage();
 
         //lấy dữ liệu kiểm thử
         String name = ConfigReader.get("customer.search.name");
@@ -168,13 +175,12 @@ public class AdminCustomerTest extends BaseTest {
         );
     }
 
-    //TC_ADMIN_CUSTOMER(Lọc khách hàng theo trang trạng thái tài khoản)
+    //TC_ADMIN_CUSTOMER_03(Lọc khách hàng theo trang trạng thái tài khoản)
     @Test
     public void testFilterCustomerByStatus() {
         login();
         //ở trang quản lý khách hàng
-        adminCustomerPage.openAdminCustomer();
-        adminCustomerPage.waitForAdminCustomer();
+        openAdMinCustomerPage();
 
         //lọc khách hàng ở trạng thái hoạt động
         adminCustomerPage.filterCustomerByStatus("active");
@@ -220,13 +226,12 @@ public class AdminCustomerTest extends BaseTest {
         }
     }
 
-    //TC_ADMIN_CUSTOMER(Thêm khách hàng mới thành công)
+    //TC_ADMIN_CUSTOMER_04(Thêm khách hàng mới thành công)
     @Test
     public void testAdminAddNewCustomer() {
         login();
         //mở trang quản lý khách hàng
-        adminCustomerPage.openAdminCustomer();
-        adminCustomerPage.waitForAdminCustomer();
+        openAdMinCustomerPage();
 
         //tạo dữ liệu kiểm thử duy nhất
         String suffix = String.valueOf(System.currentTimeMillis());
@@ -299,8 +304,7 @@ public class AdminCustomerTest extends BaseTest {
         login();
 
         // mở trang quản lý khách hàng
-        adminCustomerPage.openAdminCustomer();
-        adminCustomerPage.waitForAdminCustomer();
+        openAdMinCustomerPage();
 
         // lấy email đã tồn tại trong hệ thống
         String existingEmail = "22130177@st.hcmuaf.edu.vn";
@@ -363,6 +367,200 @@ public class AdminCustomerTest extends BaseTest {
         Assert.assertEquals(currentCustomerInfo,
                 originalCustomerInfo,
                 "Thông tin khách hàng cũ đã bị thay đổi sau khi thêm thất bại"
+        );
+    }
+
+    //TC_ADMIN_CUSTOMER_06(Thêm khách hàng mới với email không đúng định dạng)
+    @Test
+    public void testAddCustomerWithInvalidEmailFormat() {
+        login();
+        //mở trang quản lý khách hàng
+        openAdMinCustomerPage();
+
+        //lưu URL hiện tại để kiểm tra sau khi gửi form
+        String currentUrl = driver.getCurrentUrl();
+
+        //mở modal thêm khách hàng
+        adminCustomerPage.clickAddCustomerButton();
+
+        // nhập thông tin khách hàng với email sai định dạng
+        String name = "Email Không hợp lệ";
+        String email = "abc123";
+        String phone = "0901234567";
+        String address = "123 Trần Phú, TP. Ho Chi Minh";
+
+        adminCustomerPage.enterNewCustomerInfo(name, email, phone, address);
+
+        //nhấn nút khởi tạo tài khoản
+        adminCustomerPage.clickSubmitAddCustomerFormButton();
+
+        //kiểm tra email không đúng định dạng
+        Assert.assertTrue(adminCustomerPage.isCustomerEmailFormatInvalid(),
+                "Hệ thống không phát hiện email sai định dạng");
+
+        //kiểm tra modal vẫn hiển thị
+        Assert.assertTrue(adminCustomerPage.isAddCustomerModalDisplayed(),
+                "Form thêm khách hàng đã bị đóng dù email không hợp lệ");
+
+        //kiểm tra trang không bị chuyển hướng
+        Assert.assertEquals(
+                driver.getCurrentUrl(),
+                currentUrl,
+                "Form đã được gửi dù email không đúng định dạng");
+    }
+
+    //TC_ADMIN_CUSTOMER_07(Bỏ trống tên khi thêm)
+    @Test
+    public void testAddCustomerWithEmptyName() {
+        login();
+
+        // mở trang quản lý khách hàng
+        openAdMinCustomerPage();
+
+        String currentUrl = driver.getCurrentUrl();
+
+        //
+        adminCustomerPage.clickAddCustomerButton();
+
+        // Bước 4: Nhập thông tin, bỏ trống họ tên
+        String name = "";
+        String email = "customer.test@example.com";
+        String phone = "0901234567";
+        String address = "123 Trần Phú, TP. Ho Chi Minh";
+
+        adminCustomerPage.enterNewCustomerInfo(name, email, phone, address);
+
+        //nhấn nút submit form khởi tạo tài khoản
+        adminCustomerPage.clickSubmitAddCustomerFormButton();
+
+        //kiểm tra trường họ tên bị bỏ trống
+        Assert.assertTrue(adminCustomerPage.isCustomerNameEmpty(),
+                "Hệ thống không phát hiện trường họ tên bị bỏ trống"
+        );
+
+        //kiểm tra modal vẫn hiển thị
+        Assert.assertTrue(adminCustomerPage.isAddCustomerModalDisplayed(),
+                "Modal thêm khách hàng đã bị đóng"
+        );
+
+        // kiểm tra URL không thay đổi
+        Assert.assertEquals(driver.getCurrentUrl(),
+                currentUrl,
+                "Form đã được gửi dù họ tên bị bỏ trống"
+        );
+    }
+
+    //TC_ADMIN_CUSTOMER_08(Bỏ trống email khi thêm khách hàng mới)
+    @Test
+    public void testAddCustomerWithEmptyEmail() {
+        login();
+
+        //mở trang quản lý khách hàng
+       openAdMinCustomerPage();
+
+        String currentUrl = driver.getCurrentUrl();
+        //mở modal
+        adminCustomerPage.clickAddCustomerButton();
+
+        //nhập thông tin, bỏ trống email
+        String name = "Nguyen Van Nam";
+        String email = "";
+        String phone = "0901234567";
+        String address = "123 Trần Phú, TP. Ho Chi Minh";
+
+        adminCustomerPage.enterNewCustomerInfo(name, email, phone, address);
+
+        // nhấn nút khởi tạo
+        adminCustomerPage.clickSubmitAddCustomerFormButton();
+
+        //kiểm tra trường email bị bỏ trống
+        Assert.assertTrue(adminCustomerPage.isCustomerEmailEmpty(),
+                "Hệ thống không phát hiện trường email bị bỏ trống"
+        );
+
+        //kiểm tra modal vẫn hiển thị
+        Assert.assertTrue(adminCustomerPage.isAddCustomerModalDisplayed(),
+                "Modal thêm khách hàng đã bị đóng"
+        );
+
+        //kiểm tra URL không thay đổi
+        Assert.assertEquals(driver.getCurrentUrl(),
+                currentUrl,
+                "Form đã được gửi dù email bị bỏ trống"
+        );
+    }
+
+    //TC_ADMIN_CUSTOMER_09(Khóa/Mở tài khaonr khách hàng)
+    @Test
+    public void testLockAndUnlockCustomerAccount() {
+        login();
+        openAdMinCustomerPage();
+
+        String email = "22130177@st.hcmuaf,edu.vn";
+
+        //tìm kiếm khách hàng
+        adminCustomerPage.searchCustomer(email);
+
+        //kiểm tra tìm thấy đúng một khách hàng
+        Assert.assertEquals(adminCustomerPage.getCustomerCount(),
+                1,
+                "Không tìm thấy duy nhất một khách hàng"
+        );
+
+        //kiểm tra trạng thái ban đầu
+        List<String> customerInfo =
+                adminCustomerPage.getCustomerInfo(0);
+
+        Assert.assertEquals(customerInfo.get(1),
+                email,
+                "Email khách hàng không chính xác"
+        );
+
+        Assert.assertEquals(
+                customerInfo.get(5),
+                "Hoạt động",
+                "Khách hàng phải ở trạng thái hoạt động ban đầu"
+        );
+
+        //thực hiện khóa tài khoản
+        adminCustomerPage.changeCustomerLockStatus(email, "lock");
+
+        //chờ controller xử lý và chuyển hướng
+        WebDriverWait resultWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        resultWait.until(d -> d.getCurrentUrl().contains("status=lock_success")
+        );
+
+        adminCustomerPage.waitForAdminCustomer();
+
+        //tìm kiếm lại khách hàng sau khi khóa
+        adminCustomerPage.searchCustomer(email);
+
+        customerInfo = adminCustomerPage.getCustomerInfo(0);
+
+        //kiểm tra trạng thái đã chuyển thành bị khóa
+        Assert.assertEquals(customerInfo.get(5),
+                "Bị khóa",
+                "Trạng thái tài khoản chưa được cập nhật thành bị khóa"
+        );
+
+        //thực hiện mở khóa tài khoản
+        adminCustomerPage.changeCustomerLockStatus(email, "unlock");
+
+        //chờ controller xử lý và chuyển hướng
+        resultWait.until(d -> d.getCurrentUrl().contains("status=unlock_success"));
+
+        adminCustomerPage.waitForAdminCustomer();
+
+        //tìm kiếm lại khách hàng sau khi mở khóa
+        adminCustomerPage.searchCustomer(email);
+
+        customerInfo = adminCustomerPage.getCustomerInfo(0);
+
+        //kiểm tra trạng thái đã trở lại Hoạt động
+        Assert.assertEquals(customerInfo.get(5),
+                "Hoạt động",
+                "Trạng thái tài khoản chưa được cập nhật lại thành Hoạt động"
         );
     }
 

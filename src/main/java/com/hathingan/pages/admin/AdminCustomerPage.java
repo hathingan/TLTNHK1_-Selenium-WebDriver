@@ -1,10 +1,7 @@
 package com.hathingan.pages.admin;
 
 import com.hathingan.utils.ConfigReader;
-import org.openqa.selenium.By;
-import org.openqa.selenium.StaleElementReferenceException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -302,6 +299,100 @@ public class AdminCustomerPage {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(
                 addCustomerSuccessMessage)).getText().trim();
     }
+
+    //nhấn gửi form nhưng không chờ chuyển hướng
+    public void clickSubmitAddCustomerFormButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(
+                submitAddCustomerButton
+        )).click();
+    }
+
+    //kiểm tra email có sai định dạng hay không
+    public boolean isCustomerEmailFormatInvalid() {
+        WebElement emailInput = driver.findElement(customerEmailInput);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        return (Boolean) js.executeScript(
+                "return arguments[0].validity.typeMismatch;",
+                emailInput
+        );
+    }
+
+    //kiểm tra modal vẫn hiển thị
+    public boolean isAddCustomerModalDisplayed() {
+        return driver.findElement(addCustomerModal).isDisplayed();
+    }
+
+    //kiểm tra trường nhập dữ liệu bắt buộc bị bỏ trống
+    private boolean isRequiredFieldEmpty(By locator) {
+
+        WebElement element = driver.findElement(locator);
+
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        return (Boolean) js.executeScript(
+                "return arguments[0].validity.valueMissing;",
+                element
+        );
+    }
+
+    //kiểm tra họ tên bị bỏ trống
+    public boolean isCustomerNameEmpty() {
+        return isRequiredFieldEmpty(customerNameInput);
+    }
+
+    // kiểm tra email bị bỏ trống
+    public boolean isCustomerEmailEmpty() {
+        return isRequiredFieldEmpty(customerEmailInput);
+    }
+
+    //khóa hoặc mở khóa tài khoản khách hàng
+    public void changeCustomerLockStatus(String email, String action) {
+        By actionButton;
+        if ("lock".equals(action)) {
+            actionButton = By.cssSelector("button.btn-lock");
+        } else if ("unlock".equals(action)) {
+            actionButton = By.cssSelector("button.btn-unlock");
+        } else {
+            throw new IllegalArgumentException(
+                    "Thao tác không hợp lệ: " + action
+            );
+        }
+
+        // tìm dòng khách hàng theo email
+        WebElement customerRow = wait.until(d -> {
+            try {
+                List<WebElement> rows = getCustomerRows(d);
+
+                for (WebElement row : rows) {
+                    String actualEmail = row.findElement(customerEmail)
+                            .getText()
+                            .trim();
+
+                    if (actualEmail.equalsIgnoreCase(email)) {
+                        return row;
+                    }
+                }
+
+                return null;
+
+            } catch (StaleElementReferenceException e) {
+                return null;
+            }
+        });
+
+        //nhấn nút
+        WebElement button = customerRow.findElement(actionButton);
+
+        wait.until(ExpectedConditions.elementToBeClickable(button)).click();
+
+        // chờ hộp thoại xác nhận
+        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+
+        //xác nhận
+        alert.accept();
+    }
+
+
 
 }
 
