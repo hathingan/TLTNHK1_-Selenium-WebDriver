@@ -2,7 +2,7 @@ package com.hathingan.tests.admin;
 
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.LoginPage;
-import com.hathingan.pages.admin.AdminCustomerPage;
+import com.hathingan.pages.admin.admin_user.AdminCustomerPage;
 import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
