@@ -12,11 +12,13 @@ import com.hathingan.pages.order.payment.VNPAYPage;
 import com.hathingan.pages.product.ProductDetailPage;
 import com.hathingan.pages.product.ProductPage;
 import com.hathingan.utils.ConfigReader;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -817,7 +819,6 @@ public class OrderTest extends BaseTest {
                 "Đơn hàng phải sử dụng phương thức thanh toán COD."
         );
     }
-
 
 }
 

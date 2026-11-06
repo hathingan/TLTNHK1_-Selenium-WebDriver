@@ -1,17 +1,13 @@
 package com.hathingan.tests.admin;
 
 import com.hathingan.base.BaseTest;
-import com.hathingan.pages.HomePage;
 import com.hathingan.pages.LoginPage;
 import com.hathingan.pages.admin.AdminOrderPage;
 import com.hathingan.utils.ConfigReader;
-import org.openqa.selenium.By;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import java.lang.reflect.Array;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
