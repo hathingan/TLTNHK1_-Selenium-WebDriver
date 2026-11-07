@@ -1,4 +1,4 @@
-package com.hathingan.pages.admin;
+package com.hathingan.pages.admin.admin_user;
 
 import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.*;
@@ -68,6 +68,7 @@ public class AdminCustomerPage {
 
     //thông báo email đã tồn tại
     private By addCustomerErrorMessage = By.cssSelector(".customer-page .alert.alert-danger");
+
 
 
     public AdminCustomerPage(WebDriver driver){

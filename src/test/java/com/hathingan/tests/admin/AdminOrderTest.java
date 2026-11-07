@@ -208,14 +208,12 @@ public class AdminOrderTest extends BaseTest {
 
         //chờ cập nhật trạng thái
         String updatedStatus = adminOrderPage.waitForOrderStatus(orderCode,
-                "Đã hủy"
-        );
+                "Đã hủy");
 
         //kiểm tra trạng thái "Đã hủy"
         Assert.assertEquals(updatedStatus,
                 "Đã hủy",
-                "Trạng thái đơn hàng chưa được cập nhật thành Đã hủy"
-        );
+                "Trạng thái đơn hàng chưa được cập nhật thành Đã hủy");
     }
 
     //TC_ADMIN_ORDER_05(Xác nhận đơn đối với các đơn ở trạng thái chờ xử lý)
@@ -254,8 +252,7 @@ public class AdminOrderTest extends BaseTest {
         Assert.assertEquals(
                 updatedStatus,
                 "Đã xác nhận",
-                "Trạng thái đơn hàng chưa chuyển thành Đã xác nhận"
-        );
+                "Trạng thái đơn hàng chưa chuyển thành Đã xác nhận");
     }
 
     //TC_ADMIN_ORDER_06(Tìm tên khách hàng không tồn tại trong danh sách)

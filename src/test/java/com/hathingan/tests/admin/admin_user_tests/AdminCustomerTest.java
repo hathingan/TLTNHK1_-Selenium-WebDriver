@@ -1,4 +1,4 @@
-package com.hathingan.tests.admin;
+package com.hathingan.tests.admin.admin_user_tests;
 
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.LoginPage;
@@ -78,16 +78,14 @@ public class AdminCustomerTest extends BaseTest {
         Assert.assertEquals(
                 adminCustomerPage.getHeaders(),
                 expectedHeaders,
-                "Danh sách các cột thông tin khách hàng không đúng."
-        );
+                "Danh sách các cột thông tin khách hàng không đúng.");
 
         //kiểm tra danh sách có dữ liệu không
         int customerCount = adminCustomerPage.getCustomerCount();
 
         Assert.assertTrue(
                 customerCount > 0,
-                "Danh sách khách hàng không có dữ liệu."
-        );
+                "Danh sách khách hàng không có dữ liệu.");
 
         // kiểm tra thông tin khách hàng
         for (int i = 0; i < customerCount; i++) {
@@ -102,35 +100,29 @@ public class AdminCustomerTest extends BaseTest {
 
             Assert.assertFalse(name.isBlank(),
                     "Khách hàng tại dòng " + (i + 1)
-                            + " chưa hiển thị họ tên."
-            );
+                            + " chưa hiển thị họ tên.");
 
             Assert.assertFalse(email.isBlank(),
                     "Khách hàng tại dòng " + (i + 1)
-                            + " chưa hiển thị email."
-            );
+                            + " chưa hiển thị email.");
 
             Assert.assertFalse(registerDate.isBlank(),
                     "Khách hàng tại dòng " + (i + 1)
-                            + " chưa hiển thị ngày đăng ký."
-            );
+                            + " chưa hiển thị ngày đăng ký.");
 
             Assert.assertFalse(address.isBlank(),
                     "Khách hàng tại dòng " + (i + 1)
-                            + " chưa hiển thị địa chỉ."
-            );
+                            + " chưa hiển thị địa chỉ.");
 
             Assert.assertFalse(phone.isBlank(),
                     "Khách hàng tại dòng " + (i + 1)
-                            + " chưa hiển thị số điện thoại."
-            );
+                            + " chưa hiển thị số điện thoại.");
 
             Assert.assertTrue(
                     status.equals("Hoạt động")
                             || status.equals("Bị khóa"),
                     "Trạng thái tài khoản không hợp lệ tại dòng "
-                            + (i + 1) + ": " + status
-            );
+                            + (i + 1) + ": " + status);
         }
     }
 
@@ -156,23 +148,20 @@ public class AdminCustomerTest extends BaseTest {
         adminCustomerPage.searchCustomer(name);
 
         Assert.assertTrue(adminCustomerPage.hasCustomerMatching(name, 0),
-                "Không tìm thấy khách hàng theo tên: " + name
-        );
+                "Không tìm thấy khách hàng theo tên: " + name);
 
         //tìm kiếm theo email
         adminCustomerPage.searchCustomer(email);
 
         Assert.assertTrue(adminCustomerPage.hasCustomerMatching(email, 1),
-                "Không tìm thấy khách hàng theo email: " + email
-        );
+                "Không tìm thấy khách hàng theo email: " + email);
 
         //tìm kiếm theo số điện thoại
         adminCustomerPage.searchCustomer(phone);
 
         Assert.assertTrue(
                 adminCustomerPage.hasCustomerMatching(phone, 4),
-                "Không tìm thấy khách hàng theo số điện thoại: " + phone
-        );
+                "Không tìm thấy khách hàng theo số điện thoại: " + phone);
     }
 
     //TC_ADMIN_CUSTOMER_03(Lọc khách hàng theo trang trạng thái tài khoản)
@@ -188,8 +177,7 @@ public class AdminCustomerTest extends BaseTest {
         int activeCount = adminCustomerPage.getCustomerCount();
 
         Assert.assertTrue(activeCount > 0,
-                "Không tìm thấy khách hàng đang hoạt động."
-        );
+                "Không tìm thấy khách hàng đang hoạt động.");
 
         //kiểm tra trạng thái của từng khách hàng
         for (int i = 0; i < activeCount; i++) {
@@ -208,8 +196,7 @@ public class AdminCustomerTest extends BaseTest {
         int lockedCount = adminCustomerPage.getCustomerCount();
 
         Assert.assertTrue(lockedCount > 0,
-                "Không tìm thấy khách hàng bị khóa."
-        );
+                "Không tìm thấy khách hàng bị khóa.");
 
         // kiểm tra trạng thái của từng khách hàng
         for (int i = 0; i < lockedCount; i++) {
@@ -221,8 +208,7 @@ public class AdminCustomerTest extends BaseTest {
 
             Assert.assertEquals(status,
                     "Bị khóa",
-                    "Tìm thấy khách hàng không ở trạng thái Bị khóa."
-            );
+                    "Tìm thấy khách hàng không ở trạng thái Bị khóa.");
         }
     }
 
@@ -236,9 +222,9 @@ public class AdminCustomerTest extends BaseTest {
         //tạo dữ liệu kiểm thử duy nhất
         String suffix = String.valueOf(System.currentTimeMillis());
 
-        String name = "Khách hàng mới " + suffix;
+        String name = "Test" + suffix;
 
-        String email = "22130177@st.hcmuaf.edu.vn";
+        String email = "test@st.hcmuaf.edu.vn";
         String phone = "0901234567";
         String address = "123 Trần Phú, TP. Ho Chi Minh";
 
@@ -254,16 +240,14 @@ public class AdminCustomerTest extends BaseTest {
         //kiểm tra chuyển hướng sau khi thêm thành công
         Assert.assertTrue(
                 driver.getCurrentUrl().contains("success=added"),
-                "Không chuyển hướng về trang quản lý khách hàng với tham số success=added"
-        );
+                "Không chuyển hướng về trang quản lý khách hàng với tham số success=added");
 
         //kiểm tra thông báo thành công
         String actualMessage = adminCustomerPage.getAddCustomerSuccessMessage();
 
         Assert.assertTrue(
                 actualMessage.contains("Khởi tạo tài khoản khách hàng thành công"),
-                "Thông báo thêm khách hàng không chính xác"
-        );
+                "Thông báo thêm khách hàng không chính xác");
 
         //tìm kiếm khách hàng vừa tạo bằng email
         adminCustomerPage.searchCustomer(email);
@@ -271,31 +255,26 @@ public class AdminCustomerTest extends BaseTest {
         //kiểm tra kết quả tìm kiếm
         int customerCount = adminCustomerPage.getCustomerCount();
 
-        Assert.assertTrue(customerCount > 0,
-                "Không tìm thấy khách hàng vừa được thêm"
-        );
+        Assert.assertEquals(customerCount, 1,
+                "Không tìm thấy khách hàng vừa được thêm");
 
         //kiểm tra thông tin khách hàng
         List<String> customerInfo = adminCustomerPage.getCustomerInfo(0);
 
         Assert.assertEquals(customerInfo.get(0), name,
-                "Họ tên khách hàng không chính xác"
-        );
+                "Họ tên khách hàng không chính xác");
 
         Assert.assertEquals(customerInfo.get(1),
                 email,
-                "Email khách hàng không chính xác"
-        );
+                "Email khách hàng không chính xác");
 
         Assert.assertEquals(customerInfo.get(3),
                 address,
-                "Địa chỉ khách hàng không chính xác"
-        );
+                "Địa chỉ khách hàng không chính xác");
 
         Assert.assertEquals(customerInfo.get(4),
                 phone,
-                "Số điện thoại khách hàng không chính xác"
-        );
+                "Số điện thoại khách hàng không chính xác");
     }
 
     // TC_ADMIN_CUSTOMER_05(Thêm khách hàng với email đã tồn tại trong hệ thống)
@@ -307,7 +286,7 @@ public class AdminCustomerTest extends BaseTest {
         openAdMinCustomerPage();
 
         // lấy email đã tồn tại trong hệ thống
-        String existingEmail = "22130177@st.hcmuaf.edu.vn";
+        String existingEmail ="test@st.hcmuaf.edu.vn";
 
         Assert.assertFalse(existingEmail.isBlank(),
                 "Email kiểm thử không được để trống");
@@ -323,7 +302,7 @@ public class AdminCustomerTest extends BaseTest {
         List<String> originalCustomerInfo = adminCustomerPage.getCustomerInfo(0);
 
         //chuẩn bị thông tin khách hàng mới
-        String newName = "Email đã có"
+        String newName = "Test"
                 + System.currentTimeMillis();
 
         String phone = "0901234567";
@@ -340,34 +319,29 @@ public class AdminCustomerTest extends BaseTest {
         //kiểm tra chuyển hướng với error=email_exists
         Assert.assertTrue(
                 driver.getCurrentUrl().contains("error=email_exists"),
-                "Hệ thống không chuyển hướng với tham số error=email_exists"
-        );
+                "Hệ thống không chuyển hướng với tham số error=email_exists");
 
         //kiểm tra thông báo lỗi
         String actualMessage = adminCustomerPage.getAddCustomerErrorMessage();
 
         Assert.assertTrue(
                 actualMessage.contains("Địa chỉ Email này đã tồn tại trong hệ thống"),
-                "Thông báo lỗi email đã tồn tại không chính xác"
-        );
+                "Thông báo lỗi email đã tồn tại không chính xác");
 
         //tìm kiếm lại email để kiểm tra dữ liệu
         adminCustomerPage.searchCustomer(existingEmail);
 
         int finalCustomerCount = adminCustomerPage.getCustomerCount();
 
-        Assert.assertEquals(finalCustomerCount,
-                1,
-                "Hệ thống đã tạo thêm bản ghi khách hàng trùng email"
-        );
+        Assert.assertEquals(finalCustomerCount, 1,
+                "Hệ thống đã tạo thêm bản ghi khách hàng trùng email");
 
         //kiểm tra thông tin khách hàng cũ không bị thay đổi
         List<String> currentCustomerInfo = adminCustomerPage.getCustomerInfo(0);
 
         Assert.assertEquals(currentCustomerInfo,
                 originalCustomerInfo,
-                "Thông tin khách hàng cũ đã bị thay đổi sau khi thêm thất bại"
-        );
+                "Thông tin khách hàng cũ đã bị thay đổi sau khi thêm thất bại");
     }
 
     //TC_ADMIN_CUSTOMER_06(Thêm khách hàng mới với email không đúng định dạng)
@@ -384,7 +358,7 @@ public class AdminCustomerTest extends BaseTest {
         adminCustomerPage.clickAddCustomerButton();
 
         // nhập thông tin khách hàng với email sai định dạng
-        String name = "Email Không hợp lệ";
+        String name = "Test";
         String email = "abc123";
         String phone = "0901234567";
         String address = "123 Trần Phú, TP. Ho Chi Minh";
@@ -422,7 +396,7 @@ public class AdminCustomerTest extends BaseTest {
         //
         adminCustomerPage.clickAddCustomerButton();
 
-        // Bước 4: Nhập thông tin, bỏ trống họ tên
+        //nhập thông tin, bỏ trống họ tên
         String name = "";
         String email = "customer.test@example.com";
         String phone = "0901234567";
@@ -435,19 +409,16 @@ public class AdminCustomerTest extends BaseTest {
 
         //kiểm tra trường họ tên bị bỏ trống
         Assert.assertTrue(adminCustomerPage.isCustomerNameEmpty(),
-                "Hệ thống không phát hiện trường họ tên bị bỏ trống"
-        );
+                "Hệ thống không phát hiện trường họ tên bị bỏ trống");
 
         //kiểm tra modal vẫn hiển thị
         Assert.assertTrue(adminCustomerPage.isAddCustomerModalDisplayed(),
-                "Modal thêm khách hàng đã bị đóng"
-        );
+                "Modal thêm khách hàng đã bị đóng");
 
         // kiểm tra URL không thay đổi
         Assert.assertEquals(driver.getCurrentUrl(),
                 currentUrl,
-                "Form đã được gửi dù họ tên bị bỏ trống"
-        );
+                "Form đã được gửi dù họ tên bị bỏ trống");
     }
 
     //TC_ADMIN_CUSTOMER_08(Bỏ trống email khi thêm khách hàng mới)
@@ -475,19 +446,16 @@ public class AdminCustomerTest extends BaseTest {
 
         //kiểm tra trường email bị bỏ trống
         Assert.assertTrue(adminCustomerPage.isCustomerEmailEmpty(),
-                "Hệ thống không phát hiện trường email bị bỏ trống"
-        );
+                "Hệ thống không phát hiện trường email bị bỏ trống");
 
         //kiểm tra modal vẫn hiển thị
         Assert.assertTrue(adminCustomerPage.isAddCustomerModalDisplayed(),
-                "Modal thêm khách hàng đã bị đóng"
-        );
+                "Modal thêm khách hàng đã bị đóng");
 
         //kiểm tra URL không thay đổi
         Assert.assertEquals(driver.getCurrentUrl(),
                 currentUrl,
-                "Form đã được gửi dù email bị bỏ trống"
-        );
+                "Form đã được gửi dù email bị bỏ trống");
     }
 
     //TC_ADMIN_CUSTOMER_09(Khóa/Mở tài khaonr khách hàng)
@@ -496,7 +464,7 @@ public class AdminCustomerTest extends BaseTest {
         login();
         openAdMinCustomerPage();
 
-        String email = "22130177@st.hcmuaf,edu.vn";
+        String email = "test@st.hcmuaf,edu.vn";
 
         //tìm kiếm khách hàng
         adminCustomerPage.searchCustomer(email);
@@ -504,8 +472,7 @@ public class AdminCustomerTest extends BaseTest {
         //kiểm tra tìm thấy đúng một khách hàng
         Assert.assertEquals(adminCustomerPage.getCustomerCount(),
                 1,
-                "Không tìm thấy duy nhất một khách hàng"
-        );
+                "Không tìm thấy duy nhất một khách hàng");
 
         //kiểm tra trạng thái ban đầu
         List<String> customerInfo =
@@ -513,14 +480,12 @@ public class AdminCustomerTest extends BaseTest {
 
         Assert.assertEquals(customerInfo.get(1),
                 email,
-                "Email khách hàng không chính xác"
-        );
+                "Email khách hàng không chính xác");
 
         Assert.assertEquals(
                 customerInfo.get(5),
                 "Hoạt động",
-                "Khách hàng phải ở trạng thái hoạt động ban đầu"
-        );
+                "Khách hàng phải ở trạng thái hoạt động ban đầu");
 
         //thực hiện khóa tài khoản
         adminCustomerPage.changeCustomerLockStatus(email, "lock");
@@ -560,8 +525,7 @@ public class AdminCustomerTest extends BaseTest {
         //kiểm tra trạng thái đã trở lại Hoạt động
         Assert.assertEquals(customerInfo.get(5),
                 "Hoạt động",
-                "Trạng thái tài khoản chưa được cập nhật lại thành Hoạt động"
-        );
+                "Trạng thái tài khoản chưa được cập nhật lại thành Hoạt động");
     }
 
 }
