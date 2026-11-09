@@ -1,10 +1,17 @@
 package com.hathingan.base;
 
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.annotations.AfterMethod;//chạy sau test case
 import org.testng.annotations.BeforeMethod;//chạy trước mỗi test case
 import org.openqa.selenium.chrome.ChromeDriver;
 import com.hathingan.utils.ConfigReader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.Map;
 
 public class BaseTest {
 
@@ -24,12 +31,35 @@ public class BaseTest {
         System.out.println("[CONFIG] homeUrl = " + homeUrl);
 
         if (browser.equalsIgnoreCase("chrome")) {
-            driver = new ChromeDriver();
+
+            String downloadPath = Paths.get("target", "downloads")
+                    .toAbsolutePath().toString();
+
+            try {
+                Files.createDirectories(Paths.get(downloadPath));
+            } catch (IOException e) {
+                throw new RuntimeException("Không thể tạo thư mục tải file", e);
+            }
+
+            ChromeOptions options = new ChromeOptions();
+
+            Map<String, Object> prefs = new HashMap<>();
+            prefs.put("download.default_directory", downloadPath);
+            prefs.put("download.prompt_for_download", false);
+            prefs.put("download.directory_upgrade", true);
+
+            options.setExperimentalOption("prefs", prefs);
+
+            driver = new ChromeDriver(options);
+
+        } else {
+            throw new IllegalArgumentException(
+                    "Trình duyệt không được hỗ trợ: " + browser);
+
         }
         driver.get(ConfigReader.getUrl("homePath"));
 
     }
-
     @AfterMethod
     public void tearDown() throws InterruptedException {
         Thread.sleep(5000);

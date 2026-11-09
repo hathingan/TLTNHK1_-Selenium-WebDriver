@@ -75,7 +75,7 @@ public class LoginPage {
     public void waitForLoginSuccess() {
         WebDriverWait loginWait = new WebDriverWait(
                 driver,
-                Duration.ofSeconds(15)
+                Duration.ofSeconds(10)
         );
 
         //chờ thông báo đăng nhập thành công
@@ -91,5 +91,11 @@ public class LoginPage {
                         .contains("/JSP/auth/login.jsp")
         );
     }
+
+    public boolean isLoginSuccess(){
+        return !driver.findElements( By.cssSelector("#alertBox.alert-success")).isEmpty();
+
+    }
+
 
 }
