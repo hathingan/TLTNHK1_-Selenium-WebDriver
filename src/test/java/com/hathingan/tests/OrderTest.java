@@ -75,7 +75,6 @@ public class OrderTest extends BaseTest {
     public void login() {
 
         driver.get(ConfigReader.getUrl("loginPath"));
-
         loginPage.enterUsername(ConfigReader.get("customer.email"));
         loginPage.enterPassword(ConfigReader.get("customer.password"));
 
@@ -258,10 +257,8 @@ public class OrderTest extends BaseTest {
 
         paymentSuccessPage.waitForPaymentSuccessPage();
 
-        Assert.assertTrue(
-                paymentSuccessPage.isPaymentSuccessPage(),
-                "Không hiển thị trang Thanh toán thành công"
-        );
+        Assert.assertTrue(paymentSuccessPage.isPaymentSuccessPage(),
+                "Không hiển thị trang Thanh toán thành công");
 
         paymentSuccessPage.clickViewOrderDetail();
 
@@ -272,10 +269,8 @@ public class OrderTest extends BaseTest {
 
         orderDetail.getPaymentStatus();
 
-        Assert.assertTrue(
-                orderDetail.isPaymentCompleted(),
-                "Hiển thị trạng thái thanh toán không chính xác"
-        );
+        Assert.assertTrue(orderDetail.isPaymentCompleted(),
+                "Hiển thị trạng thái thanh toán không chính xác");
     }
 
 
@@ -312,15 +307,11 @@ public class OrderTest extends BaseTest {
 
         String actualMess = checkoutPage.waitForMessageEnterAddress();
 
-        Assert.assertTrue(
-                actualMess.contains("Bạn chưa có địa chỉ giao hàng"),
-                "Thông báo lỗi không đúng thực tế: " + actualMess
-        );
+        Assert.assertTrue(actualMess.contains("Bạn chưa có địa chỉ giao hàng"),
+                "Thông báo lỗi không đúng thực tế: " + actualMess);
 
-        Assert.assertFalse(
-                checkoutPage.isOrderSuccessPage(),
-                "Chuyển đến trang đặt hàng thành công"
-        );
+        Assert.assertFalse(checkoutPage.isOrderSuccessPage(),
+                "Chuyển đến trang đặt hàng thành công");
     }
 
 
@@ -387,15 +378,11 @@ public class OrderTest extends BaseTest {
         openCart();
         cartPage.clickCheckout();
 
-        Assert.assertTrue(
-                driver.getCurrentUrl().toLowerCase().contains("/login"),
-                "Người dùng chưa đăng nhập phải chuyển đến trang đăng nhập"
-        );
+        Assert.assertTrue(driver.getCurrentUrl().toLowerCase().contains("/login"),
+                "Người dùng chưa đăng nhập phải chuyển đến trang đăng nhập");
 
-        Assert.assertFalse(
-                driver.getCurrentUrl().toLowerCase().contains("/thanh-toán"),
-                "Người dùng chưa đăng nhập không thể thực hiện thanh toán"
-        );
+        Assert.assertFalse(driver.getCurrentUrl().toLowerCase().contains("/thanh-toán"),
+                "Người dùng chưa đăng nhập không thể thực hiện thanh toán");
     }
 
 
@@ -406,20 +393,14 @@ public class OrderTest extends BaseTest {
         login();
         openCart();
 
-        Assert.assertTrue(
-                cartPage.isCartEmpty(),
-                "Giỏ hàng phải trống"
-        );
+        Assert.assertTrue(cartPage.isCartEmpty(),
+                "Giỏ hàng phải trống");
 
-        Assert.assertTrue(
-                driver.getCurrentUrl().contains("/gio-hang"),
-                "Người dùng không nên được chuyển sang trang thanh toán khi giỏ hàng trống"
-        );
+        Assert.assertTrue(driver.getCurrentUrl().contains("/gio-hang"),
+                "Người dùng không nên được chuyển sang trang thanh toán khi giỏ hàng trống");
 
-        Assert.assertFalse(
-                driver.getCurrentUrl().toLowerCase().contains("/thanh-toan"),
-                "Không chuyển sang trang thanh toán khi giỏ hàng trống"
-        );
+        Assert.assertFalse(driver.getCurrentUrl().toLowerCase().contains("/thanh-toan"),
+                "Không chuyển sang trang thanh toán khi giỏ hàng trống");
     }
 
 

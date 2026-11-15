@@ -56,9 +56,7 @@ public class SignUpTest extends BaseTest {
 
         String message = signUpPage.getAlertMessage();
 
-        message = java.text.Normalizer.normalize(
-                message, java.text.Normalizer.Form.NFC
-        ).toLowerCase();
+        message = Normalizer.normalize(message, Normalizer.Form.NFC).trim().toLowerCase();
 
         Assert.assertTrue(message.contains("thành công"),
                 "Đăng ký không thành công");

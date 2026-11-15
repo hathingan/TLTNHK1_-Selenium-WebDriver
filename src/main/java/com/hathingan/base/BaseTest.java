@@ -1,10 +1,9 @@
-
 package com.hathingan.base;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.AfterMethod;//chạy sau test case
+import org.testng.annotations.BeforeMethod;//chạy trước mỗi test case
 import org.openqa.selenium.chrome.ChromeDriver;
 import com.hathingan.utils.ConfigReader;
 
@@ -18,12 +17,18 @@ public class BaseTest {
 
     protected WebDriver driver;
 
-    //khởi tạo trình duyệt trước mỗi test case
+
+    //khởi tạo trình duyệt trước test
     @BeforeMethod
     public void setUp() {
         ConfigReader.loadConfig();
-
         String browser = ConfigReader.get("browser");
+        String baseUrl = ConfigReader.get("baseUrl");
+        String homeUrl = ConfigReader.getUrl("homePath");
+
+        // In cấu hình để kiểm tra trên log GitHub Actions
+        System.out.println("[CONFIG] baseUrl = " + baseUrl);
+        System.out.println("[CONFIG] homeUrl = " + homeUrl);
 
         if (browser.equalsIgnoreCase("chrome")) {
 
@@ -50,10 +55,11 @@ public class BaseTest {
         } else {
             throw new IllegalArgumentException(
                     "Trình duyệt không được hỗ trợ: " + browser);
-        }
-    }
 
-    //đóng trình duyệt sau mỗi test case
+        }
+        driver.get(ConfigReader.getUrl("homePath"));
+
+    }
     @AfterMethod
     public void tearDown() {
         if (driver != null) {

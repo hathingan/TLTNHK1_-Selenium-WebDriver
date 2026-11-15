@@ -13,14 +13,12 @@ public class LoginTest extends BaseTest {
     @BeforeMethod
     public void initPage (){
         loginPage = new LoginPage(driver);
-
     }
-
     @Test
-    //Mơ trang đăng nhâp
-    public void showLoginPage(){
+    private void showLoginPage() {
         HomePage homePage = new HomePage(driver);
         homePage.clickIconUser();
+        loginPage = new LoginPage(driver);
     }
 
 

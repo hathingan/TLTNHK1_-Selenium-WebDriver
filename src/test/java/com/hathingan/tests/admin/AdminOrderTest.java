@@ -206,6 +206,7 @@ public class AdminOrderTest extends BaseTest {
                 "Trạng thái đơn hàng chưa được cập nhật thành Đã hủy");
     }
 
+
     //TC_ADMIN_ORDER_05(Xác nhận đơn đối với các đơn ở trạng thái chờ xử lý)
     @Test(priority = 7)
     public void testConfirmOrderUpdatesStatusToConfirmed() {
@@ -219,7 +220,7 @@ public class AdminOrderTest extends BaseTest {
         //khôi phục trạng thái đơn hàng trước khi kiểm thử
         testDataCleaner.restoreOrderStatus(orderCode);
 
-        System.out.println("[DEBUG] Mã đơn hàng kiểm thử: " + orderCode);
+        System.out.println("Mã đơn hàng kiểm thử: " + orderCode);
         adminOrderPage.openOrders();
         adminOrderPage.waitForOrdersLoaded();
 
@@ -229,7 +230,7 @@ public class AdminOrderTest extends BaseTest {
         // Kiểm tra trạng thái ban đầu
         String initialStatus = adminOrderPage.getOrderStatusByCode(orderCode);
 
-        System.out.println("[DEBUG] Trạng thái trước khi xác nhận: "
+        System.out.println("Trạng thái trước khi xác nhận: "
                 + initialStatus);
 
         Assert.assertEquals(initialStatus,
@@ -245,7 +246,7 @@ public class AdminOrderTest extends BaseTest {
         Assert.assertEquals(
                 updatedStatus,
                 "Đã xác nhận",
-                "Trạng thái đơn hàng chưa chuyển thành Đã xác nhận");
+                "Trạng thái đơn hàng chưa chuyển thành đã xác nhận");
     }
 
     //TC_ADMIN_ORDER_06(Tìm tên khách hàng không tồn tại trong danh sách)

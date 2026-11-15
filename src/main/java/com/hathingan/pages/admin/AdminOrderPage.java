@@ -66,16 +66,13 @@ public class AdminOrderPage {
     private By cancelOrderButton = By.cssSelector("button.btn-cancel-order[data-action='delete']");
 
     //thao tác xác nhận
-    private By rowMenuButton = By.cssSelector(
-            "button.row-menu-button[data-action='toggle-row-menu']"
-    );
+    private By rowMenuButton = By.cssSelector("button.row-menu-button[data-action='toggle-row-menu']");
 
     //nút xác nhận
     private By confirmOrderButton = By.cssSelector(
             "button.row-action-menu__item"
                     + "[data-action='transition']"
-                    + "[data-next-status='confirmed']"
-    );
+                    + "[data-next-status='confirmed']");
 
 
     public AdminOrderPage(WebDriver driver) {
@@ -332,8 +329,7 @@ public class AdminOrderPage {
     //chờ trạng thái đơn được cập nhật
     public String waitForOrderStatus(String orderCode, String expectedStatus) {
             return wait.until(d -> {
-                String actualStatus =
-                        readOrderStatus(d, orderCode);
+                String actualStatus = readOrderStatus(d, orderCode);
 
                 if (expectedStatus.equals(actualStatus)) {
                     return actualStatus;
@@ -343,62 +339,75 @@ public class AdminOrderPage {
             });
     }
 
-    //nhấn xác nhận đơn
-    // Nhấn xác nhận đơn hàng theo mã đơn
+    //nhấn xác nhận đơn hàng
     public void clickConfirmOrder(String orderCode) {
 
-        // Bước 1: Xác định nút mở menu của đúng đơn hàng
+        //xác định nút mở menu của đúng đơn hàng
         By menuButtonLocator = By.xpath(
                 "//tbody[@id='ordersTbody']/tr[" +
                         "td[1][normalize-space(.)='" + orderCode + "']" +
-                        "]//button[@data-action='toggle-row-menu']"
-        );
+                        "]//button[@data-action='toggle-row-menu']");
 
-        // Chờ nút mở menu có thể thao tác
-        WebElement menuButton = wait.until(
-                ExpectedConditions.elementToBeClickable(menuButtonLocator)
-        );
-
-        // Chỉ mở menu nếu menu chưa mở
-        if (!"true".equals(menuButton.getAttribute("aria-expanded"))) {
-            menuButton.click();
-        }
-
-        System.out.println(
-                "[DEBUG] Đã mở menu thao tác cho đơn hàng: " + orderCode
-        );
-
-        // Bước 2: Xác định menu của đúng đơn hàng
+        //xác định menu thao tác của đúng đơn hàng
         By menuLocator = By.xpath(
                 "//tbody[@id='ordersTbody']/tr[" +
                         "td[1][normalize-space(.)='" + orderCode + "']" +
-                        "]//div[contains(concat(' ', normalize-space(@class), ' '), ' row-action-menu ')]"
-        );
+                        "]//div[contains(concat(' ', normalize-space(@class), ' '), ' row-action-menu ')]");
 
-        // Chờ menu thực sự hiển thị
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(menuLocator)
-        );
-
-        // Bước 3: Tìm nút xác nhận bên trong menu
+        // Xác định nút xác nhận
         By confirmButtonLocator = By.xpath(
                 "//tbody[@id='ordersTbody']/tr[" +
                         "td[1][normalize-space(.)='" + orderCode + "']" +
                         "]//div[contains(concat(' ', normalize-space(@class), ' '), ' row-action-menu ')]" +
-                        "//button[@data-action='transition' and @data-next-status='confirmed']"
-        );
+                        "//button[@data-action='transition' and @data-next-status='confirmed']");
 
-        // Chờ nút xác nhận có thể thao tác
-        WebElement confirmButton = wait.until(
-                ExpectedConditions.elementToBeClickable(confirmButtonLocator)
-        );
 
-        // Nhấn xác nhận
-        confirmButton.click();
+        wait.until(d -> {
+            try {
+                //kiểm tra nút xác nhận đã hiển thị chưa
+                List<WebElement> confirmButtons = d.findElements(confirmButtonLocator);
 
-        System.out.println(
-                "[DEBUG] Đã nhấn xác nhận đơn hàng: " + orderCode
-        );
+                if (!confirmButtons.isEmpty()) {
+                    WebElement confirmButton = confirmButtons.get(0);
+
+                    if (confirmButton.isDisplayed()
+                            && confirmButton.isEnabled()) {
+                        confirmButton.click();
+                        return true;
+                    }
+                }
+
+                //nếu menu chưa hiển thị thì mở menu
+                List<WebElement> menus = d.findElements(menuLocator);
+
+                boolean menuDisplayed = !menus.isEmpty()
+                        && menus.get(0).isDisplayed();
+
+                if (!menuDisplayed) {
+                    WebElement menuButton =
+                            d.findElement(menuButtonLocator);
+
+                    if (menuButton.isDisplayed()
+                            && menuButton.isEnabled()) {
+                        menuButton.click();
+                    }
+                }
+
+                return false;
+
+            } catch (StaleElementReferenceException |
+                     NoSuchElementException e) {
+                // DOM vừa thay đổi, tìm lại phần tử ở lần polling tiếp theo
+                return false;
+            }
+        });
+
+        System.out.println("Đã nhấn xác nhận đơn hàng: " + orderCode);
+
+        //chờ trạng thái đơn hàng được cập nhật
+        waitForOrderStatus(orderCode, "Đã xác nhận");
+
+        System.out.println("Đơn hàng đã chuyển sang trạng thái Đã xác nhận: " + orderCode);
     }
 
 
