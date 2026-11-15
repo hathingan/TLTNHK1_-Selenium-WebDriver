@@ -86,10 +86,8 @@ public class LoginPage {
         );
 
         //chờ rời khỏi giao diện đăng nhập
-        loginWait.until(
-                d -> !d.getCurrentUrl()
-                        .contains("/JSP/auth/login.jsp")
-        );
+        loginWait.until(d -> !d.getCurrentUrl()
+                        .contains("/JSP/auth/login.jsp"));
     }
     public boolean isLoginSuccess(){
         return !driver.findElements( By.cssSelector("#alertBox.alert-success")).isEmpty();

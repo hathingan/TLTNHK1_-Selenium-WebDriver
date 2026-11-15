@@ -1,5 +1,5 @@
 
-name: Selenium Automattion Tests
+name: Selenium Automation Tests
 
 on:
   workflow_dispatch:
@@ -45,11 +45,12 @@ jobs:
 
           & $mvn -version
 
-      # Kiểm tra website local
+      # Kiểm tra website local có truy cập được không
       - name: Check local website
         shell: powershell
         run: |
           $url = "http://localhost:8080/project/trang-chu"
+
           try {
             $response = Invoke-WebRequest -Uri $url -TimeoutSec 15 -UseBasicParsing
             Write-Host "Website is reachable. HTTP status: $($response.StatusCode)"
@@ -59,8 +60,9 @@ jobs:
             exit 1
           }
 
-      # Chạy Selenium TestNG
+      # Chạy Selenium TestNG và đo tổng thời gian
       - name: Run Selenium tests
+        shell: powershell
         env:
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
@@ -68,11 +70,34 @@ jobs:
           VNPAY_CARD_HOLDER: ${{ secrets.VNPAY_CARD_HOLDER }}
           VNPAY_CARD_DATE: ${{ secrets.VNPAY_CARD_DATE }}
           VNPAY_OTP: ${{ secrets.VNPAY_OTP }}
-        run: mvn -B clean test
+        run: |
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+
+          mvn -B clean test
+          $testExitCode = $LASTEXITCODE
+
+          $timer.Stop()
+
+          $duration = $timer.Elapsed
+          $totalSeconds = [math]::Round($duration.TotalSeconds, 2)
+          $formattedTime = $duration.ToString("hh\:mm\:ss")
+
+          Write-Host "=========================================="
+          Write-Host "TOTAL TEST EXECUTION TIME: $formattedTime"
+          Write-Host "TOTAL SECONDS: $totalSeconds"
+          Write-Host "=========================================="
+
+          @"
+          Test execution time: $formattedTime
+          Total seconds: $totalSeconds
+          "@ | Out-File -FilePath test-execution-time.txt -Encoding utf8
+
+          exit $testExitCode
 
       # Tạo báo cáo kiểm thử
       - name: Generate Surefire HTML report
         if: always()
+        shell: powershell
         run: mvn -B surefire-report:report-only
 
       # Lưu báo cáo kiểm thử
@@ -84,4 +109,5 @@ jobs:
           path: |
             target/surefire-reports/**
             target/reports/surefire.html
+            test-execution-time.txt
           if-no-files-found: warn

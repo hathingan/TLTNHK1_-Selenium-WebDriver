@@ -88,12 +88,8 @@ public class OrderTest extends BaseTest {
     private void registerOrderId(String orderId) {
 
         if (orderId != null && !orderId.trim().isEmpty()) {
-
             orderIdsToClean.add(orderId.trim());
-
-            System.out.println(
-                    "[CLEANUP] Đã ghi nhận orderId: " + orderId
-            );
+            System.out.println("Đã ghi nhận orderId: " + orderId);
         }
     }
 

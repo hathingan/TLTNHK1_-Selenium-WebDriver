@@ -3,6 +3,7 @@ package com.hathingan.tests;
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.HomePage;
 import com.hathingan.pages.SearchPage;
+import com.hathingan.utils.ConfigReader;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -15,6 +16,8 @@ public class SearchTest extends BaseTest {
     @BeforeMethod
     public void initPage (){
         searchPage = new SearchPage(driver);
+        driver.get(ConfigReader.getUrl("homePath"));
+
 
     }
 
