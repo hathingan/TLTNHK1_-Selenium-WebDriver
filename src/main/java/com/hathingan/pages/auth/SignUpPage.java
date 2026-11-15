@@ -2,6 +2,7 @@
 package com.hathingan.pages.auth;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -109,13 +110,22 @@ public class SignUpPage {
 
     // Lấy thông báo kết quả
     public String getAlertMessage() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(alertMessage)).getText();
+        WebElement alert = wait.until(ExpectedConditions.visibilityOfElementLocated(alertMessage));
+        return alert.getText().trim();
     }
 
-    // Kiểm tra thông báo kết quả có hiển thị không
+    //kiểm tra thông báo kết quả có hiển thị không
     public boolean isAlertDisplayed() {
-        return !driver.findElements(alertMessage).isEmpty()
-                && driver.findElement(alertMessage).isDisplayed();
+        try {
+            WebDriverWait alertWait = new WebDriverWait(
+                    driver, Duration.ofSeconds(10));
+            alertWait.until(ExpectedConditions.visibilityOfElementLocated(alertMessage));
+
+            return true;
+
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
     // kiểm tra tên đăng nhập hợp lệ
     public boolean isUsernameValid() {
