@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Ecommerce Automation Test Suite"
+       parallel="false"
+       preserve-order="true">
+
+    <test name="Ecommerce Functional Tests"
+          preserve-order="true">
+
+        <classes>
+
+            <!-- 1. KIỂM THỬ ĐĂNG KÝ -->
+            <class name="com.hathingan.tests.auth_test.SignUpTest"/>
+
+            <!-- 2. KIỂM THỬ ĐĂNG NHẬP -->
+            <class name="com.hathingan.tests.auth_test.LoginTest"/>
+
+            <!-- 3. KIỂM THỬ TÌM KIẾM -->
+            <class name="com.hathingan.tests.SearchTest"/>
+
+            <!-- 4. KIỂM THỬ SẢN PHẨM -->
+            <class name="com.hathingan.tests.ProductTest"/>
+
+            <!-- 5. KIỂM THỬ GIỎ HÀNG -->
+            <class name="com.hathingan.tests.CartTest"/>
+
+            <!-- 6. KIỂM THỬ ĐƠN HÀNG -->
+            <class name="com.hathingan.tests.OrderTest"/>
+
+
+            <!-- ================================= -->
+            <!--       NHÓM KIỂM THỬ ADMIN         -->
+            <!-- ================================= -->
+
+            <!-- 7. QUẢN LÝ DANH MỤC -->
+            <class name="com.hathingan.tests.admin.admin_product_brand_tests.AdminCategoryTest"/>
+
+            <!-- 8. QUẢN LÝ THƯƠNG HIỆU -->
+            <class name="com.hathingan.tests.admin.admin_product_brand_tests.AdminBrandTest"/>
+
+            <!-- 9. QUẢN LÝ SẢN PHẨM -->
+            <class name="com.hathingan.tests.admin.admin_product_brand_tests.AdminProductTest"/>
+
+            <!-- 10. QUẢN LÝ KHÁCH HÀNG -->
+            <class name="com.hathingan.tests.admin.admin_user_tests.AdminCustomerTest"/>
+
+            <!-- 11. QUẢN LÝ NHÂN VIÊN -->
+            <class name="com.hathingan.tests.admin.admin_user_tests.AdminStaffTest"/>
+
+            <!-- 12. QUẢN LÝ ĐƠN HÀNG -->
+            <class name="com.hathingan.tests.admin.AdminOrderTest"/>
+
+        </classes>
+
+    </test>
+
+</suite>

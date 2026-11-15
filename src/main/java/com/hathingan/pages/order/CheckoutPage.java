@@ -12,6 +12,8 @@ import org.testng.Assert;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class CheckoutPage {
     private WebDriver driver;
@@ -231,9 +233,24 @@ public class CheckoutPage {
 
         Assert.assertTrue(
                 matcher.find(),
-                "Không tìm thấy orderId trên URL đặt hàng thành công."
-        );
-
+                "Không tìm thấy orderId trên URL đặt hàng thành công");
         return matcher.group(1);
+    }
+
+    // lấy ID đơn hàng từ URL sau khi đặt hàng
+    public String getOrderIdFromCurrentUrl() {
+
+        String currentUrl = driver.getCurrentUrl();
+
+        Matcher matcher = Pattern.compile("[?&]orderId=(\\d+)")
+                .matcher(currentUrl);
+
+        if (matcher.find()) {
+            return matcher.group(1);
+        }
+
+        throw new IllegalStateException(
+                "Không tìm thấy orderId trong URL: " + currentUrl
+        );
     }
 }

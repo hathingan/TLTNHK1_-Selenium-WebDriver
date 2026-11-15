@@ -62,25 +62,13 @@ public final class ConfigReader {
      * 3. config.properties
      */
     public static String get(String key) {
+        String value = PROPERTIES.getProperty(key);
 
-        loadConfig();
-
-        String value = System.getProperty(key);
-
-        if (isBlank(value)) {
-            value = System.getenv(toEnvironmentKey(key));
-        }
-
-        if (isBlank(value)) {
-            value = PROPERTIES.getProperty(key);
-        }
-
-        if (isBlank(value)) {
+        if (value == null || (value.trim().isEmpty()
+                && !key.equals("db.password"))) {
             throw new IllegalStateException(
                     "Thieu cau hinh: " + key
-                            + ". Hay bo sung vao config.properties "
-                            + "hoac bien moi truong "
-                            + toEnvironmentKey(key)
+                            + ". Hay bo sung vao config.properties"
             );
         }
 

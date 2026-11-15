@@ -1,14 +1,14 @@
 package com.hathingan.pages.order;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class OrderDetailPage {
 
@@ -216,15 +216,43 @@ public class OrderDetailPage {
 
     //chờ hợp thoại xác nhân
     public void acceptCancelOrderAlert() {
-        wait.until(
-                ExpectedConditions.alertIsPresent()).accept();
+        wait.until(ExpectedConditions.alertIsPresent()).accept();
     }
 
     //chờ trạng thái hủy đơn
     public void waitForOrderStatus(String expectedStatus) {
-        wait.until(
-                ExpectedConditions.textToBePresentInElementLocated(
-                        orderStatus, expectedStatus));
+        String xpath =
+                "//div[contains(@class,'summary-item')]"
+                        + "[.//div[contains(@class,'label') and normalize-space()='Trạng thái']]"
+                        + "//div[contains(@class,'value')]";
+
+        wait.until(driver -> {
+            try {
+                Object result = ((JavascriptExecutor) driver).executeScript(
+                        "var element = document.evaluate("
+                                + "arguments[0], document, null, "
+                                + "XPathResult.FIRST_ORDERED_NODE_TYPE, null"
+                                + ").singleNodeValue;"
+                                + "return element ? element.textContent.trim() : null;",
+                        xpath
+                );
+
+                return result != null
+                        && expectedStatus.equals(result.toString().trim());
+
+            } catch (WebDriverException e) {
+                // Chỉ thử lại với lỗi node DOM đã bị thay thế
+                if (e.getMessage() != null
+                        && e.getMessage().contains(
+                        "Node with given id does not belong to the document")) {
+                    return false;
+                }
+
+                throw e;
+            }
+        });
     }
+
+
 
 }

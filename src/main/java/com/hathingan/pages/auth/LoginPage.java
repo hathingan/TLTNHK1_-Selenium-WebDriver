@@ -1,4 +1,4 @@
-package com.hathingan.pages;
+package com.hathingan.pages.auth;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -91,7 +91,6 @@ public class LoginPage {
                         .contains("/JSP/auth/login.jsp")
         );
     }
-
     public boolean isLoginSuccess(){
         return !driver.findElements( By.cssSelector("#alertBox.alert-success")).isEmpty();
 
