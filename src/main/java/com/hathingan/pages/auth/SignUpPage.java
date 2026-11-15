@@ -55,27 +55,23 @@ public class SignUpPage {
 
     // Nhập tên đăng nhập
     public void enterUsername(String username) {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(usernameInput)
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(usernameInput));
+
         element.clear();
         element.sendKeys(username);
     }
 
     // Nhập email
     public void enterEmail(String email) {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(emailInput)
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(emailInput));
+
         element.clear();
         element.sendKeys(email);
     }
 
     // Nhập mật khẩu
     public void enterPassword(String password) {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(passwordInput)
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(passwordInput));
         element.clear();
         element.sendKeys(password);
     }
@@ -113,9 +109,7 @@ public class SignUpPage {
 
     // Lấy thông báo kết quả
     public String getAlertMessage() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(alertMessage)
-        ).getText();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(alertMessage)).getText();
     }
 
     // Kiểm tra thông báo kết quả có hiển thị không
