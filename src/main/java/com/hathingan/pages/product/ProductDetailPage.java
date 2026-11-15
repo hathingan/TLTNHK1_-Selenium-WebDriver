@@ -33,6 +33,11 @@ public class ProductDetailPage {
     private By buttonDecrease = By.cssSelector(".qty-input-box button[onclick='decreaseQty()']");
     private By buttonincrease = By.cssSelector(".qty-input-box button[onclick='increaseQty()']");
 
+    //thông báo giỏ hàng
+
+    private By cartToast = By.cssSelector(".cart-toast");
+    private By cartToastFooter = By.cssSelector(".cart-toast__footer");
+
     //thông báo đạt số lượng tối đa
     private By quantityLimitTitle = By.xpath("//*[normalize-space()='Đã đạt số lượng tối đa']");
 
@@ -148,12 +153,15 @@ public class ProductDetailPage {
         wait.until(ExpectedConditions.elementToBeClickable(buttonDecrease)).click();
 
     }
-
     //thêm giảo hàng
     public void clickAddToCart() {
-        wait.until(
-                ExpectedConditions.elementToBeClickable(buttonAddToCart)
-        ).click();
+
+        //chờ thông báo giỏ hàng cũ biến mất
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(cartToast));
+
+        //chờ nút thêm vào giỏ hàng có thể nhấn được
+        WebElement button = wait.until(ExpectedConditions.elementToBeClickable(buttonAddToCart));
+        button.click();
     }
     //lấy số lượng tồn kho
     public int getStock() {
