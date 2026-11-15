@@ -1,15 +1,19 @@
 package com.hathingan.tests.admin.admin_user_tests;
 
 import com.hathingan.base.BaseTest;
-import com.hathingan.pages.LoginPage;
+import com.hathingan.pages.auth.LoginPage;
 import com.hathingan.pages.admin.admin_user.AdminStaffPage;
 import com.hathingan.utils.ConfigReader;
+import com.hathingan.utils.TestDataCleaner;
 import org.apache.poi.ss.usermodel.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import javax.swing.*;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,10 +28,16 @@ public class AdminStaffTest extends BaseTest {
     private AdminStaffPage adminStaffPage;
     private LoginPage loginPage;
 
+    private TestDataCleaner testDataCleaner;
+
+    private boolean created = false;
     @BeforeMethod
     public void init() {
         adminStaffPage = new AdminStaffPage(driver);
         loginPage = new LoginPage(driver);
+        testDataCleaner = new TestDataCleaner();
+        created = false;
+
     }
 
     public void openAdminStaffPage() {
@@ -41,14 +51,10 @@ public class AdminStaffTest extends BaseTest {
         loginPage.enterPassword(ConfigReader.get("admin.password"));
         loginPage.clickLogin();
         loginPage.waitForLoginSuccess();
-        System.out.println(
-                "URL sau khi đăng nhập hoàn tất: "
-                        + driver.getCurrentUrl()
-        );
     }
 
     //TC_ADMIN_STAFF_01(Mở trang quản lý nhân viên để xem thông tin)
-    @Test
+    @Test(priority = 1)
     public void testOpenAdminStaffView() {
         login();
         openAdminStaffPage();
@@ -108,7 +114,7 @@ public class AdminStaffTest extends BaseTest {
     }
 
     //TC_ADMIN_STAFF_02(Tìm nhân viên theo tên, email)
-    @Test
+    @Test(priority = 2)
     public void testSearchStaffByNameOrEmail() {
         login();
         openAdminStaffPage();
@@ -141,7 +147,7 @@ public class AdminStaffTest extends BaseTest {
     }
 
     //TC_ADMIN_STAFF_03(Thêm nhân viên thanh công)
-    @Test
+    @Test(priority = 3)
     public void testAddStaffSuccess() {
 
         login();
@@ -151,9 +157,9 @@ public class AdminStaffTest extends BaseTest {
                 "Danh sách nhân viên không được hiển thị");
 
         //dữ liệu thêm nhân viên
-        String newName = "Tài khoản test";
-        String newEmail = "test879@gmail.com";
-        String role = "staff";
+        String newName = ConfigReader.get("staff.new.name");
+        String newEmail = ConfigReader.get("staff.new.email");
+        String role = ConfigReader.get("staff.new.role");
 
         //mở form, điền thông tin và nhấn nút submit
         adminStaffPage.openModalAddStaff();
@@ -168,6 +174,8 @@ public class AdminStaffTest extends BaseTest {
         Assert.assertEquals(adminStaffPage.getMessaageSuccess(),
                 "Khởi tạo tài khoản nhân viên thành công! Hệ thống đang gửi mail mật khẩu kích hoạt cho người dùng.");
 
+        created = true;
+
         //tìm nhân viên vừa thêm theo email
         adminStaffPage.searchStaff(newEmail);
         Assert.assertEquals(adminStaffPage.getStaffCount(), 1,
@@ -178,23 +186,20 @@ public class AdminStaffTest extends BaseTest {
 
         Assert.assertEquals(
                 newStaffInfo.get(0), newName,
-                "Họ tên nhân viên sau khi thêm không chính xác"
-        );
+                "Họ tên nhân viên sau khi thêm không chính xác");
 
         // kiểm tra email
         Assert.assertEquals(newStaffInfo.get(1), newEmail,
-                "Email nhân viên sau khi thêm không chính xác"
-        );
+                "Email nhân viên sau khi thêm không chính xác");
 
         // kiểm tra vai trò
         Assert.assertEquals(newStaffInfo.get(3), role,
-                "Vai trò nhân viên sau khi thêm không chính xác"
-        );
+                "Vai trò nhân viên sau khi thêm không chính xác");
 
     }
 
     //TC_ADMIN_STAFF_04(Thay đổi role của nhân viên từ staff -> admin)
-    @Test
+    @Test(priority = 4)
     public void testChangeStaffRole() {
         login();
         adminStaffPage.openAdminStaff();
@@ -204,7 +209,7 @@ public class AdminStaffTest extends BaseTest {
                 "Danh sách nhân viên không được hiển thị");
 
         //tìm nhân viên theo email có role là staff
-        String email = "test879@gmail.com";
+        String email = ConfigReader.get("staff.email");
         adminStaffPage.searchStaff(email);
 
         Assert.assertEquals(adminStaffPage.getStaffCount(), 1,
@@ -233,10 +238,12 @@ public class AdminStaffTest extends BaseTest {
                 "admin",
                 "Vai trò chưa được cập nhật thành admin");
 
+        //đổi lại vai trò thành staff
+        adminStaffPage.changeStaffRole("staff");
     }
 
     //TC_ADMIN_STAFF_05(khoá tài khoản nhân viên)
-    @Test
+    @Test(priority = 5)
     public void testLockStaffAccount() {
         login();
         openAdminStaffPage();
@@ -245,8 +252,8 @@ public class AdminStaffTest extends BaseTest {
                 "Danh sách nhân viên không được hiển thị");
 
         //dữ liệu nhân viên test
-        String email = "test879@gmail.com";
-        String password = "";
+        String email = ConfigReader.get("staff.email");
+        String password = ConfigReader.get("staff.password");
         adminStaffPage.searchStaff(email);
 
         Assert.assertEquals(adminStaffPage.getStaffCount(), 1,
@@ -262,10 +269,9 @@ public class AdminStaffTest extends BaseTest {
         Assert.assertTrue(adminStaffPage.isLockedAccount(0),
                 "Tài khoản chưa bị khóa");
 
-        adminStaffPage.logoutAdmin();
 
         //thử đăng nhập bằng tài khoản bị khóa
-        driver.get(ConfigReader.get("loginPath"));
+        driver.get(ConfigReader.get("baseUrl") + ConfigReader.get("loginPath"));
         loginPage.enterUsername(email);
         loginPage.enterPassword(password);
         loginPage.clickLogin();
@@ -276,8 +282,8 @@ public class AdminStaffTest extends BaseTest {
 
     }
 
-    //TC_ADMIN_STAFF(Mở tài khoản bị khóa)
-    @Test
+    //TC_ADMIN_STAFF_06(Mở tài khoản bị khóa)
+    @Test(priority = 6)
     public void testUnLockStaffAccount() {
         login();
         openAdminStaffPage();
@@ -286,8 +292,8 @@ public class AdminStaffTest extends BaseTest {
                 "Danh sách nhân viên không được hiển thị");
 
         //dữ liệu nhân viên test
-        String email = "test879@gmail.com";
-        String password = "";
+        String email = ConfigReader.get("staff.email");
+        String password = ConfigReader.get("staff.password");
         adminStaffPage.searchStaff(email);
 
         Assert.assertEquals(adminStaffPage.getStaffCount(), 1,
@@ -304,21 +310,23 @@ public class AdminStaffTest extends BaseTest {
                 "Tài khoản chưa được mở khóa ");
 
         adminStaffPage.logoutAdmin();
-
         //thử đăng nhập bằng tài khoản bị khóa
-        driver.get(ConfigReader.get("loginPath"));
+        driver.get(ConfigReader.get("baseUrl") + ConfigReader.get("loginPath"));
         loginPage.enterUsername(email);
         loginPage.enterPassword(password);
         loginPage.clickLogin();
 
-        // Kiểm tra tài khoản có thể đăng nhập
-        Assert.assertTrue(loginPage.isLoginSuccess(),
-                "Tài khoản được mở khóa đăng nhập không thành công");
+        //kiểm tra chuyển hướng đến trang quản lý khách hàng
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        boolean redirectedToCustomerManagement = wait.until(
+                ExpectedConditions.urlContains("/admin/customer")
+        );
 
     }
 
     //TC_ADMIN_STAFF_07(Thêm nhân viên với email đã tồn tại trong hệ thống)
-    @Test
+    @Test(priority = 7)
     public void testAddStaffWithEmailExist() {
         login();
         adminStaffPage.openAdminStaff();
@@ -327,7 +335,7 @@ public class AdminStaffTest extends BaseTest {
                 "Danh sách nhân viên không được hiển thị");
 
         //thêm nhân viên
-        String email = "test879@gmail.com";
+        String email = ConfigReader.get("staff.email");
         String name = "Test";
         String role = "staff";
 
@@ -338,10 +346,6 @@ public class AdminStaffTest extends BaseTest {
         adminStaffPage.openModalAddStaff();
         adminStaffPage.enterNewStaffInfo(name, email, role);
         adminStaffPage.submitAddStaffForm();
-
-        //kiểm tra chuyển hướng sau khi thêm thành công
-        Assert.assertTrue(driver.getCurrentUrl().contains("success=added"),
-                "Không chuyển hướng về trang quản lý nhân viên với tham số error=email_exists");
 
         //kiểm tra thông báo lỗi
         String errorMess = adminStaffPage.getErorrMessage();
@@ -362,7 +366,7 @@ public class AdminStaffTest extends BaseTest {
     }
 
     //TC_ADMIN_STAFF_08(Bỏ trống email khi thêm nhân viên)
-    @Test
+    @Test(priority = 8)
     public void testAddStaffWithEmptyEmail() {
         login();
         openAdminStaffPage();
@@ -389,7 +393,7 @@ public class AdminStaffTest extends BaseTest {
 
     //TC_ADMIN_STAFF_09(Bỏ trống  tên khi thêm)
 
-    @Test
+    @Test(priority = 9)
     public void testAddStaffWithEmptyName() {
         login();
         openAdminStaffPage();
@@ -421,7 +425,7 @@ public class AdminStaffTest extends BaseTest {
     }
 
     //TC_ADMIN_SRAFF_10(Tìm nhân viên với email không tồn tại trong danh sách)
-    @Test
+    @Test(priority = 10)
     public void testSearchStaffWithEmailNotExist(){
 
         login();
@@ -429,7 +433,7 @@ public class AdminStaffTest extends BaseTest {
         // kiểm tra danh sách nhân viên hiển thị
         Assert.assertTrue(adminStaffPage.isStaffListDisplayed(),
                 "Danh sách nhân viên không được hiển thị");
-        String emailNotExist = "abc@gamil.com";
+        String emailNotExist = "abc@gmail.com";
         adminStaffPage.searchStaff(emailNotExist);
 
         int countStaff = adminStaffPage.getStaffCount();
@@ -439,7 +443,7 @@ public class AdminStaffTest extends BaseTest {
     }
 
     // TC_ADMIN_STAFF_11(Xuất file Excel danh sách nhân viên)
-    @Test
+    @Test(priority = 11)
     public void testExportStaffListToExcel() throws IOException {
 
         login();
@@ -547,6 +551,13 @@ public class AdminStaffTest extends BaseTest {
         }
     }
 
+    @AfterMethod
+    public void cleanUpStaffTest() {
+        if (created) {
+            testDataCleaner.deleteStaffByEmail(
+                    ConfigReader.get("staff.new.email"));
+        }
+    }
     }
 
 

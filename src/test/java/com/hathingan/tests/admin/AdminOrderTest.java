@@ -1,9 +1,10 @@
 package com.hathingan.tests.admin;
 
 import com.hathingan.base.BaseTest;
-import com.hathingan.pages.LoginPage;
+import com.hathingan.pages.auth.LoginPage;
 import com.hathingan.pages.admin.AdminOrderPage;
 import com.hathingan.utils.ConfigReader;
+import com.hathingan.utils.TestDataCleaner;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -12,15 +13,17 @@ import java.util.Arrays;
 import java.util.List;
 
 public class AdminOrderTest extends BaseTest {
-
     private AdminOrderPage adminOrderPage;
     private LoginPage loginPage;
+    private TestDataCleaner testDataCleaner;
 
     @BeforeMethod
     public void init(){
 
         adminOrderPage = new AdminOrderPage(driver);
         loginPage = new LoginPage(driver);
+        testDataCleaner = new TestDataCleaner();
+        login();
 
     }
     //đăng nhập tài khoản admin
@@ -38,9 +41,8 @@ public class AdminOrderTest extends BaseTest {
     }
 
     //TC_ADMIN_ORDER_01(Kiểm tra trang quản lý đơn hàng hiển thị đầy đủ thông tin)
-    @Test
+    @Test(priority = 1)
     public void testOpenAdminOrders(){
-        login();
         adminOrderPage.openOrders();
 
         System.out.println("URL sau khi mở trang quản trị: "
@@ -68,10 +70,8 @@ public class AdminOrderTest extends BaseTest {
                 "Tên các cột không đúng");
 
         //kiểm tra thông báo lỗi
-        Assert.assertFalse(
-                adminOrderPage.isErrorBoxDisplayed(),
-                "Thông báo lỗi: " +adminOrderPage.getErrorMessage()
-        );
+        Assert.assertFalse(adminOrderPage.isErrorBoxDisplayed(),
+                "Thông báo lỗi: " +adminOrderPage.getErrorMessage());
 
         //kiểm tra danh sách đơn hàng
         int orderCount = adminOrderPage.getOrderRowCount();
@@ -96,24 +96,20 @@ public class AdminOrderTest extends BaseTest {
 
                 String actualValue = adminOrderPage.getOrderCellText(
                         rowIndex,
-                        columnIndex
-                );
+                        columnIndex);
 
-                Assert.assertFalse(
-                        actualValue.isBlank(),
+                Assert.assertFalse(actualValue.isBlank(),
                         "Đơn hàng tại dòng " + (rowIndex + 1)
                                 + " bị thiếu thông tin: "
-                                + fieldNames[columnIndex]
-                );
+                                + fieldNames[columnIndex]);
             }
         }
 
     }
 
-    //TC_ADMIN_ORDER_02(Tìm kiếm đơn hàng theo mã đơn, tên khách hàn)
-    @Test
+    //TC_ADMIN_ORDER_02(Tìm kiếm đơn hàng theo mã đơn, tên khách hàng)
+    @Test(priority = 2)
     public void testSearchOrderByCodeOrCusName(){
-        login();
 
         //mỏ danh sach đơn
         adminOrderPage.openOrders();
@@ -144,9 +140,8 @@ public class AdminOrderTest extends BaseTest {
     }
 
     //TC_ADMIN_ORDER_03(Lọc đơn hàng theo trạng thái)
-    @Test
+    @Test(priority = 3)
     public void testFilterOrderByStatus(){
-        login();
         adminOrderPage.openOrders();
 
         //kiểm tra bảng danh sách đơn hàng được hiển thị
@@ -173,20 +168,16 @@ public class AdminOrderTest extends BaseTest {
     }
 
     //TC_ADMIN_ORDER_04(Xác nhận hủy đơn hàng)
-    @Test
+    @Test(priority = 4)
     public void testCancelOrderUpdatesStatusToCancelled() {
-        login();
-
-        //lấy mã đơn hàng từ config.properties
+        //lấy mã đơn hàng
         String orderCode = ConfigReader.get("cancelOrderCode");
 
-        Assert.assertNotNull(orderCode,
-                "Chưa cấu hình cancelOrderCode trong config.properties"
-        );
-
         Assert.assertFalse(orderCode.trim().isEmpty(),
-                "Mã đơn hàng kiểm thử không được để trống"
-        );
+                "Mã đơn hàng kiểm thử không được để trống");
+
+        //khôi phục trạng thái đơn hàng trước khi kiểm thử
+        testDataCleaner.restoreOrderStatus(orderCode);
 
         adminOrderPage.openOrders();
         adminOrderPage.waitForOrdersLoaded();
@@ -198,8 +189,7 @@ public class AdminOrderTest extends BaseTest {
 
         Assert.assertEquals(initialStatus,
                 "Chờ xử lý",
-                "Đơn hàng phải ở trạng thái Chờ xử lý trước khi hủy"
-        );
+                "Đơn hàng phải ở trạng thái Chờ xử lý trước khi hủy");
         //nhấn hủy
         adminOrderPage.clickCancelOrder(orderCode);
 
@@ -217,36 +207,39 @@ public class AdminOrderTest extends BaseTest {
     }
 
     //TC_ADMIN_ORDER_05(Xác nhận đơn đối với các đơn ở trạng thái chờ xử lý)
-    @Test
+    @Test(priority = 7)
     public void testConfirmOrderUpdatesStatusToConfirmed() {
-        login();
 
         String orderCode = ConfigReader.get("confirmOrderCode");
         Assert.assertNotNull(orderCode,
-                "Chưa cấu hình mã đơn hàng cần xác nhận"
-        );
+                "Chưa cấu hình mã đơn hàng cần xác nhận");
         Assert.assertFalse(orderCode.trim().isEmpty(),
-                "Mã đơn hàng không được để trống"
-        );
+                "Mã đơn hàng không được để trống");
+
+        //khôi phục trạng thái đơn hàng trước khi kiểm thử
+        testDataCleaner.restoreOrderStatus(orderCode);
+
+        System.out.println("[DEBUG] Mã đơn hàng kiểm thử: " + orderCode);
         adminOrderPage.openOrders();
         adminOrderPage.waitForOrdersLoaded();
 
         //tìm đơn hàng theo mã
         adminOrderPage.searchOrders(orderCode);
 
-       //kiểm tra trạng thái ban đầu
+        // Kiểm tra trạng thái ban đầu
         String initialStatus = adminOrderPage.getOrderStatusByCode(orderCode);
+
+        System.out.println("[DEBUG] Trạng thái trước khi xác nhận: "
+                + initialStatus);
 
         Assert.assertEquals(initialStatus,
                 "Chờ xử lý",
-                "Đơn hàng phải ở trạng thái Chờ xử lý trước khi xác nhận"
-        );
+                "Đơn hàng phải ở trạng thái Chờ xử lý trước khi xác nhận");
 
         //mở menu thao tác và nhấn xác nhận
         adminOrderPage.clickConfirmOrder(orderCode);
         String updatedStatus = adminOrderPage.waitForOrderStatus(orderCode,
-                "Đã xác nhận"
-        );
+                "Đã xác nhận");
 
         // kiểm tra kết quả
         Assert.assertEquals(
@@ -256,9 +249,8 @@ public class AdminOrderTest extends BaseTest {
     }
 
     //TC_ADMIN_ORDER_06(Tìm tên khách hàng không tồn tại trong danh sách)
-    @Test
+    @Test(priority = 6)
     public void testSearchOrderByCusnameNotExist(){
-        login();
         adminOrderPage.openOrders();
         adminOrderPage.waitForOrdersLoaded();
 
@@ -280,9 +272,8 @@ public class AdminOrderTest extends BaseTest {
     }
 
     //TC_ADMIN_ORDER_07(Tìm đơn hàng với mã đơn không tồn tại trong hệ thống)
-    @Test
+    @Test(priority = 5)
     public void testSearchOrderByOrderCodeNotExist(){
-        login();
         adminOrderPage.openOrders();
         adminOrderPage.waitForOrdersLoaded();
 
@@ -301,6 +292,5 @@ public class AdminOrderTest extends BaseTest {
 
         Assert.assertFalse(adminOrderPage.isErrorBoxDisplayed(),
                 "Không hiển thị thông báo khi không tìm thấy khách hàng");
-
     }
 }

@@ -48,13 +48,10 @@ public class SearchTest extends BaseTest {
     @Test
     public void testKeyWordEmpty(){
         searchPage.enterSearchKey("");
-
         searchPage.waitForSuggestionsHidden();
-
         Assert.assertFalse(
                 searchPage.isSuggestionBoxDisplayed(),
-                "Danh sách gợi ý vẫn được hiển thị khi từ khóa rỗng"
-        );
+                "Danh sách gợi ý vẫn được hiển thị khi từ khóa rỗng");
 
     }
 
@@ -62,7 +59,6 @@ public class SearchTest extends BaseTest {
     @Test
     public void testKeyWordPartial(){
         searchPage.enterSearchKey("bột");
-
         searchPage.waitForSearchSuggestions();
 
         Assert.assertTrue(
@@ -95,10 +91,7 @@ public class SearchTest extends BaseTest {
 
         Assert.assertTrue(
                 searchPage.isNoSearchResult(),
-                "Không hiển thị thông báo khi từ khóa chứa khoảng trắng giữa các ký tự"
-        );
-
-
+                "Không hiển thị thông báo khi từ khóa chứa khoảng trắng giữa các ký tự");
     }
 
 }

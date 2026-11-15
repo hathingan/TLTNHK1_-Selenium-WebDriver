@@ -51,7 +51,7 @@ public class AdminStaffPage {
     private By submitAddStaffButton = By.cssSelector("#addStaffModal button.btn-submit");
 
     // trường nhập họ tên
-    private By newStaffNameInput = By.cssSelector("#addStaffModal input[name='fullNam']:required");
+    private By newStaffNameInput = By.cssSelector("#addStaffModal input[name='fullName']:required");
 
     // trường nhập email
     private By newStaffEmailInput = By.cssSelector("#addStaffModal input[name='email']:required");
@@ -285,6 +285,12 @@ public class AdminStaffPage {
         wait.until(ExpectedConditions.elementToBeClickable(adminProfileButton)).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(adminLogoutButton));
         wait.until(ExpectedConditions.elementToBeClickable(adminLogoutButton)).click();
+        wait.until(ExpectedConditions.alertIsPresent());
+
+        //xác nhận đăng xuất
+        Alert alert = driver.switchTo().alert();
+        System.out.println("Thông báo đăng xuất: " + alert.getText());
+        alert.accept();
     }
 
     //kiểm tra modal thêm nhân viên hiển thị

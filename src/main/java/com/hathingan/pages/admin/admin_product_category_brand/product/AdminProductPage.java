@@ -1,10 +1,7 @@
-package com.hathingan.pages.admin.admin_product_brand;
+package com.hathingan.pages.admin.admin_product_category_brand.product;
 
 import com.hathingan.utils.ConfigReader;
-import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -12,7 +9,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class AdminProductPage {
 
@@ -50,8 +46,7 @@ public class AdminProductPage {
     private By searchInput = By.name("q");
 
     // danh sách chọn danh mục
-    private By categorySelect = By.cssSelector(
-            ".products-filter-bar select[name='categoryId']");
+    private By categorySelect = By.cssSelector(".products-filter-bar select[name='categoryId']");
 
     // nút tìm kiếm
     private By searchButton = By.cssSelector(".products-filter-bar button.btn-search");
@@ -62,10 +57,19 @@ public class AdminProductPage {
     //thông báo khi không có sản phẩm
     private By emptyProductMessage = By.cssSelector(".table-wrap tbody td[colspan='6']");
 
+    //nút thêm sản phẩm
+    private By addProductButton = By.cssSelector(".products-page a.btn-danger[href*='/admin/products/create']");
+
     // các loại badge trạng thái
     private By inStockBadge = By.cssSelector(".badge-in-stock");
     private By lowStockBadge = By.cssSelector(".badge-low-stock");
     private By outStockBadge = By.cssSelector(".badge-out-stock");
+
+    private By deleteForm = By.cssSelector(
+            "form[action*='/admin/products/delete']");
+
+    //nút xóa sản phẩm
+    private By deleteButton = By.cssSelector("button.btn-delete");
     public AdminProductPage(WebDriver driver){
         this.driver = driver;
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -217,7 +221,7 @@ public class AdminProductPage {
 
         for (WebElement element : elements) {
             if (element.isDisplayed()
-                    && element.getText().trim().equals("Chưa có sản phẩm nào")) {
+                    && element.getText().trim().equals("Chưa có sản phẩm nào.")) {
                 return true;
             }
         }
@@ -263,6 +267,68 @@ public class AdminProductPage {
         }
 
         return true;
+    }
+
+    //nhấn nút thêm sản phẩm
+    public void clickAddProductButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(addProductButton)).click();
+    }
+
+    //xác định dòng cần xóa theo tên sản phẩm
+    private By getDeleteButtonByProductName(String name) {
+        return By.xpath(
+                "//tr[.//*[contains(@class,'product-name') and normalize-space()='"
+                        + name + "']]//button[contains(@class,'btn-delete')]");
+    }
+
+    //kiểm tra sản phẩm có tồn tại trong danh sách hay không
+    public boolean isProductDisplayed(String name) {
+        return !driver.findElements(getProductRowByName(name)).isEmpty();
+    }
+
+    //nhấn nút xóa sản phẩm
+    public void clickDeleteProduct(String name) {
+        WebElement button = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        getDeleteButtonByProductName(name)
+                )
+        );
+
+        button.click();
+    }
+
+    //xác nhận xóa sản phẩm
+    public void confirmDeleteProduct() {
+        wait.until(ExpectedConditions.alertIsPresent());
+
+        Alert alert = driver.switchTo().alert();
+        alert.accept();
+    }
+
+    private By getProductRowByName(String name) {
+        return By.xpath(
+                "//tr[.//*[contains(@class,'product-name') and normalize-space()='"
+                        + name + "']]");
+    }
+
+
+    // Lấy locator nút sửa theo tên sản phẩm
+    private By getEditButtonByProductName(String name) {
+        return By.xpath(
+                "//tr[.//*[contains(@class,'product-name') and normalize-space()='"
+                        + name
+                        + "']]//a[contains(@class,'btn-edit')]"
+        );
+    }
+
+    // Nhấn nút sửa sản phẩm
+    public void clickEditProduct(String name) {
+        WebElement button = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        getEditButtonByProductName(name)
+                )
+        );
+        button.click();
     }
 
 

@@ -46,23 +46,19 @@ public class ProductTest extends BaseTest {
 
         Assert.assertFalse(
                detailPage.getProductPrice().trim().isEmpty(),
-                "Giá sản phẩm bị rỗng"
-        );
+                "Giá sản phẩm bị rỗng");
 
         Assert.assertTrue(
                 detailPage.isMainImageDisplayed(),
-                "Ảnh sản phẩm không được hiển thị"
-        );
+                "Ảnh sản phẩm không được hiển thị");
 
         Assert.assertFalse(
                 detailPage.getProductStock().trim().isEmpty(),
-                "Trạng thái tồn kho không được hiển thị"
-        );
+                "Trạng thái tồn kho không được hiển thị");
 
         Assert.assertFalse(
                 detailPage.getProductSoldCount().trim().isEmpty(),
-                "Số lượng bán ra không được hiển thị"
-        );
+                "Số lượng bán ra không được hiển thị");
 
 
     }

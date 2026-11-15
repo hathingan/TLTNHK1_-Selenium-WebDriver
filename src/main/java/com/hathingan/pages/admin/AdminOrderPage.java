@@ -1,10 +1,7 @@
 package com.hathingan.pages.admin;
 
 import com.hathingan.utils.ConfigReader;
-import org.openqa.selenium.By;
-import org.openqa.selenium.StaleElementReferenceException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -83,7 +80,7 @@ public class AdminOrderPage {
 
     public AdminOrderPage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 
     //mở trang danh sách
@@ -347,55 +344,63 @@ public class AdminOrderPage {
     }
 
     //nhấn xác nhận đơn
+    // Nhấn xác nhận đơn hàng theo mã đơn
     public void clickConfirmOrder(String orderCode) {
-        wait.until(d -> {
-            try {
-                WebElement row = findOrderRowByCode(d, orderCode);
 
-                if (row == null) {
-                    return false;
-                }
+        // Bước 1: Xác định nút mở menu của đúng đơn hàng
+        By menuButtonLocator = By.xpath(
+                "//tbody[@id='ordersTbody']/tr[" +
+                        "td[1][normalize-space(.)='" + orderCode + "']" +
+                        "]//button[@data-action='toggle-row-menu']"
+        );
 
-                List<WebElement> buttons = row.findElements(rowMenuButton);
+        // Chờ nút mở menu có thể thao tác
+        WebElement menuButton = wait.until(
+                ExpectedConditions.elementToBeClickable(menuButtonLocator)
+        );
 
-                if (buttons.isEmpty()
-                        || !buttons.get(0).isDisplayed()
-                        || !buttons.get(0).isEnabled()) {
-                    return false;
-                }
+        // Chỉ mở menu nếu menu chưa mở
+        if (!"true".equals(menuButton.getAttribute("aria-expanded"))) {
+            menuButton.click();
+        }
 
-                buttons.get(0).click();
-                return true;
+        System.out.println(
+                "[DEBUG] Đã mở menu thao tác cho đơn hàng: " + orderCode
+        );
 
-            } catch (StaleElementReferenceException e) {
-                return false;
-            }
-        });
+        // Bước 2: Xác định menu của đúng đơn hàng
+        By menuLocator = By.xpath(
+                "//tbody[@id='ordersTbody']/tr[" +
+                        "td[1][normalize-space(.)='" + orderCode + "']" +
+                        "]//div[contains(concat(' ', normalize-space(@class), ' '), ' row-action-menu ')]"
+        );
 
-        wait.until(d -> {
-            try {
-                WebElement row = findOrderRowByCode(d, orderCode);
+        // Chờ menu thực sự hiển thị
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(menuLocator)
+        );
 
-                if (row == null) {
-                    return false;
-                }
+        // Bước 3: Tìm nút xác nhận bên trong menu
+        By confirmButtonLocator = By.xpath(
+                "//tbody[@id='ordersTbody']/tr[" +
+                        "td[1][normalize-space(.)='" + orderCode + "']" +
+                        "]//div[contains(concat(' ', normalize-space(@class), ' '), ' row-action-menu ')]" +
+                        "//button[@data-action='transition' and @data-next-status='confirmed']"
+        );
 
-                List<WebElement> buttons = row.findElements(confirmOrderButton);
+        // Chờ nút xác nhận có thể thao tác
+        WebElement confirmButton = wait.until(
+                ExpectedConditions.elementToBeClickable(confirmButtonLocator)
+        );
 
-                if (buttons.isEmpty()
-                        || !buttons.get(0).isDisplayed()
-                        || !buttons.get(0).isEnabled()) {
-                    return false;
-                }
+        // Nhấn xác nhận
+        confirmButton.click();
 
-                buttons.get(0).click();
-                return true;
-
-            } catch (StaleElementReferenceException e) {
-                return false;
-            }
-        });
+        System.out.println(
+                "[DEBUG] Đã nhấn xác nhận đơn hàng: " + orderCode
+        );
     }
+
 
     // tìm dòng dữ liệu theo mã đơn hàng
     private WebElement findOrderRowByCode(WebDriver d, String orderCode) {
