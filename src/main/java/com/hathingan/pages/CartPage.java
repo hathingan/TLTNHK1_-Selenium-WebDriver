@@ -196,9 +196,14 @@ public class CartPage {
 
               return Double.parseDouble(number);
        }
+       //chờ số lượng sản phẩm trong giỏ hàng đạt mức mong đợi
+       public void waitForItemCountGreaterThan(int previousCount) {
+              wait.until(driver -> driver.findElements(cartItems).size() > previousCount);
+       }
 
        //nhấn thanh toám
        public void clickCheckout(){
+              waitForItems();
               wait.until(ExpectedConditions.elementToBeClickable(checkouButton)).click();
        }
 
