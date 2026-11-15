@@ -28,6 +28,24 @@ jobs:
           java-version: '21'
           cache: maven
 
+      #cấu hình Maven đã cài trên máy Runner
+      - name: Set up Maven
+        shell: powershell
+        run: |
+          $mavenHome = "F:\Maven\apache-maven-3.9.16-bin\apache-maven-3.9.16"
+          $mavenBin = Join-Path $mavenHome "bin"
+          $mvn = Join-Path $mavenBin "mvn.cmd"
+
+          if (-not (Test-Path $mvn)) {
+            Write-Error "Khong tim thay Maven tai: $mvn"
+            exit 1
+          }
+
+          Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
+
+          & $mvn -version
+
+      # Kiểm tra website local
       - name: Check local website
         shell: powershell
         run: |
@@ -41,6 +59,7 @@ jobs:
             exit 1
           }
 
+      # Chạy Selenium TestNG
       - name: Run Selenium tests
         env:
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
@@ -51,10 +70,12 @@ jobs:
           VNPAY_OTP: ${{ secrets.VNPAY_OTP }}
         run: mvn -B clean test
 
+      # Tạo báo cáo kiểm thử
       - name: Generate Surefire HTML report
         if: always()
         run: mvn -B surefire-report:report-only
 
+      # Lưu báo cáo kiểm thử
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
