@@ -25,7 +25,6 @@ public class BaseTest {
         String browser = ConfigReader.get("browser");
         String baseUrl = ConfigReader.get("baseUrl");
         String homeUrl = ConfigReader.getUrl("homePath");
-
         // In cấu hình để kiểm tra trên log GitHub Actions
         System.out.println("[CONFIG] baseUrl = " + baseUrl);
         System.out.println("[CONFIG] homeUrl = " + homeUrl);
@@ -51,6 +50,7 @@ public class BaseTest {
             options.setExperimentalOption("prefs", prefs);
 
             driver = new ChromeDriver(options);
+            driver.manage().window().maximize();
 
         } else {
             throw new IllegalArgumentException(

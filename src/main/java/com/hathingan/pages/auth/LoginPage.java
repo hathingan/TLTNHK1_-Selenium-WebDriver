@@ -12,7 +12,7 @@ public class LoginPage {
     private WebDriver driver;
     private WebDriverWait wait;
 
-    //các thành phần của trang đangư nhập
+    //các thành phần của trang đăng nhập
     private By inputEmail = By.id("email");
     private By inputPassword = By.id("password");
     private By buttonLogin = By.cssSelector("button.login-btn");
