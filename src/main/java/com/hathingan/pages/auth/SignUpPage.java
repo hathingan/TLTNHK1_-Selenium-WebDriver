@@ -166,8 +166,7 @@ public class SignUpPage {
         return (String) ((org.openqa.selenium.JavascriptExecutor) driver)
                 .executeScript(
                         "return arguments[0].validationMessage;",
-                        driver.findElement(locator)
-                );
+                        driver.findElement(locator));
     }
 
     // Chuyển đến trang đăng nhập

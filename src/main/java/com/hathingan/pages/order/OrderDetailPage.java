@@ -17,52 +17,44 @@ public class OrderDetailPage {
 
     // Trạng thái thanh toán trên trang chi tiết đơn
     private final By paymentCompleted = By.xpath("//*[normalize-space()='Đã thanh toán']");
-    private By pageTitle = By.xpath(
-            "//div[contains(@class,'card-header')]"
-                    + "//span[normalize-space()='Chi tiết đơn hàng']"
-    );
+    private By pageTitle = By.xpath("//div[contains(@class,'card-header')]"
+                    + "//span[normalize-space()='Chi tiết đơn hàng']");
 
     // Trạng thái đơn hàng
     private By orderStatus = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Trạng thái']]"
-                    + "//div[contains(@class,'value')]"
-    );
+                    + "//div[contains(@class,'value')]");
 
     // Phương thức thanh toán
     private By paymentMethod = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Phương thức thanh toán']]"
-                    + "//div[contains(@class,'value')]"
-    );
+                    + "//div[contains(@class,'value')]");
 
     // Mục trạng thái thanh toán
     private By paymentStatusItem = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
-                    + "and normalize-space()='Trạng thái thanh toán']]"
-    );
+                    + "and normalize-space()='Trạng thái thanh toán']]");
 
     private By paymentStatusValue = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Trạng thái thanh toán']]"
-                    + "//div[contains(@class,'value')]"
-    );
+                    + "//div[contains(@class,'value')]");
     // Địa chỉ nhận hàng
     private By shippingAddress = By.xpath(
             "//section[contains(@class,'customer-box')]"
-                    + "//div[strong[normalize-space()='Địa chỉ:']]"
-    );
+                    + "//div[strong[normalize-space()='Địa chỉ:']]");
 
     private By orderCodeValue = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Mã đơn']]"
-                    + "//div[contains(@class,'value')]"
-    );
+                    + "//div[contains(@class,'value')]");
 
     private By cancelOrderButton = By.id("cancelOrderBtn");
 

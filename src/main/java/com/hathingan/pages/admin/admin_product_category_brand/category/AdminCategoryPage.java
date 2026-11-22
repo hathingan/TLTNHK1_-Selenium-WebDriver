@@ -137,7 +137,8 @@ public class AdminCategoryPage {
 
     // chờ danh mục xuất hiện sau khi thêm hoặc cập nhật lại
     public boolean waitForCategoryDisplayed(String name) {
-        return wait.until(d -> {
+        return wait.withMessage("Không tìm thấy danh mục: " + name)
+                .until(d -> {
 
             try {
 
