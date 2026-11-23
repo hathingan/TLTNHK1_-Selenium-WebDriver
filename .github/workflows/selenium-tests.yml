@@ -1,7 +1,12 @@
-
 name: Selenium Automation Tests
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,16 +24,16 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
-      #cấu hình Maven đã cài trên máy Runner
+      # cấu hình Maven đã cài trên máy Runner
       - name: Set up Maven
         shell: powershell
         run: |
@@ -42,10 +47,9 @@ jobs:
           }
 
           Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
-
           & $mvn -version
 
-      # Kiểm tra website local có truy cập được không
+      # kiểm tra website local có truy cập được không
       - name: Check local website
         shell: powershell
         run: |
@@ -60,7 +64,7 @@ jobs:
             exit 1
           }
 
-      # Chạy Selenium TestNG và đo tổng thời gian
+      # chạy Selenium TestNG và đo tổng thời gian
       - name: Run Selenium tests
         shell: powershell
         env:
@@ -103,11 +107,12 @@ jobs:
       # Lưu báo cáo kiểm thử
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: selenium-test-reports
           path: |
             target/surefire-reports/**
+            target/site/surefire-report.html
             target/reports/surefire.html
             test-execution-time.txt
           if-no-files-found: warn
