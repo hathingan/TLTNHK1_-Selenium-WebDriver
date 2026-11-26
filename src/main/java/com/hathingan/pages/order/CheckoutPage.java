@@ -236,21 +236,28 @@ public class CheckoutPage {
                 "Không tìm thấy orderId trên URL đặt hàng thành công");
         return matcher.group(1);
     }
-
     // lấy ID đơn hàng từ URL sau khi đặt hàng
     public String getOrderIdFromCurrentUrl() {
+        String targetUrl = driver.getCurrentUrl();
 
-        String currentUrl = driver.getCurrentUrl();
+        //nếu sau khi đặt hàng COD chuyển về trang lịch sử đơn hàng thì lấy href từ nút chi tiết đầu tiên
+        if (targetUrl.contains("/ca-nhan/lich-su-don-hang")) {
+            targetUrl = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(
+                            By.cssSelector("section.order-page table tbody tr a.btn")
+                    )).getAttribute("href");
+        }
 
-        Matcher matcher = Pattern.compile("[?&]orderId=(\\d+)")
-                .matcher(currentUrl);
+        if (targetUrl != null) {
+            Matcher matcher = Pattern.compile("[?&]orderId=(\\d+)")
+                    .matcher(targetUrl);
 
-        if (matcher.find()) {
-            return matcher.group(1);
+            if (matcher.find()) {
+                return matcher.group(1);
+            }
         }
 
         throw new IllegalStateException(
-                "Không tìm thấy orderId trong URL: " + currentUrl
-        );
+                "Không tìm thấy orderId trong URL: " + targetUrl);
     }
 }

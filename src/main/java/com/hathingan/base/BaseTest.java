@@ -1,15 +1,23 @@
 package com.hathingan.base;
 
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.openqa.selenium.chrome.ChromeDriver;
 import com.hathingan.utils.ConfigReader;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -63,11 +71,6 @@ public class BaseTest {
 
             driver = new ChromeDriver(options);
 
-            //trên local mới gọi maximize()
-            if (!isGitHubActions) {
-                driver.manage().window().maximize();
-            }
-
         } else {
             throw new IllegalArgumentException(
                     "Trình duyệt không được hỗ trợ: " + browser);
@@ -76,10 +79,39 @@ public class BaseTest {
         driver.get(ConfigReader.getUrl("homePath"));
     }
 
-    @AfterMethod
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+    @AfterMethod(alwaysRun = true)
+    public void tearDown(ITestResult result) {
+        try {
+            // Chụp ảnh màn hình nếu ca kiểm thử thất bại
+            if (driver != null && result.getStatus() == ITestResult.FAILURE) {
+                captureScreenshot(result.getName());
+            }
+        } finally {
+            if (driver != null) {
+                driver.quit();
+            }
         }
     }
-}
+
+    private void captureScreenshot(String testName) {
+        try {
+            Path screenshotDir = Paths.get("target", "screenshots");
+            Files.createDirectories(screenshotDir);
+
+            String timestamp = LocalDateTime.now()
+                    .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+            String fileName = testName + "_" + timestamp + ".png";
+
+            File srcFile = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+            Path destPath = screenshotDir.resolve(fileName);
+            Files.copy(srcFile.toPath(), destPath, StandardCopyOption.REPLACE_EXISTING);
+
+            System.out.println("[SCREENSHOT] Đã lưu ảnh lỗi tại: " + destPath.toAbsolutePath());
+        } catch (IOException e) {
+            System.err.println("[SCREENSHOT] Không thể lưu ảnh chụp màn hình: " + e.getMessage());
+        }
+    }
+
+
+
+    }

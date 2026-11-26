@@ -146,7 +146,6 @@ public class OrderTest extends BaseTest {
 
 
     public void openCart() {
-
         driver.get(ConfigReader.getUrl("cartPath"));
     }
 
@@ -174,10 +173,8 @@ public class OrderTest extends BaseTest {
         // Ghi nhận ID đơn hàng từ trang thành công
         registerOrderId(checkoutPage.getOrderIdFromCurrentUrl());
 
-        Assert.assertTrue(
-                checkoutPage.isOrderSuccessPage(),
-                "Không chuyển đến trang đặt hàng thành công"
-        );
+        Assert.assertTrue(checkoutPage.isOrderSuccessPage(),
+                "Không chuyển đến trang đặt hàng thành công");
     }
 
 

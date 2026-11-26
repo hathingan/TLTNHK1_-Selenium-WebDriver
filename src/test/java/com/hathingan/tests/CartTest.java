@@ -260,7 +260,8 @@ public class CartTest extends BaseTest {
         //đặt số lượng thêm lần nữa = 1
         detailPage.setQuantity(1);
         // thử thêm cùng sản phẩm
-        detailPage.clickAddToCart();
+        detailPage.clickAddToCartWithoutWait();
+        detailPage.waitForStockNotEnoughWarning();
 
         // kiểm tra thông báo
         detailPage.waitForStockNotEnoughWarning();

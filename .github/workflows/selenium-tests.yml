@@ -113,6 +113,7 @@ jobs:
           path: |
             target/surefire-reports/**
             target/site/surefire-report.html
+            target/screenshots/**
             target/reports/surefire.html
             test-execution-time.txt
           if-no-files-found: warn

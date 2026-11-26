@@ -54,6 +54,7 @@ public class AdminProductTest extends BaseTest {
         loginPage.enterPassword(ConfigReader.get("admin.password"));
         loginPage.clickLogin();
         loginPage.waitForLoginSuccess();
+        adminProductPage.openAdminProductsPage();
 
     }
 
