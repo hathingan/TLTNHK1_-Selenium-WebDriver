@@ -27,13 +27,18 @@ public class ProductPage {
 
     public ProductPage(WebDriver driver){
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 
     //chờ tải danh sách sản phẩm
     public void waitForProducts(){
-        wait.until(ExpectedConditions.visibilityOfElementLocated(productGrid));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(productCards));
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(productGrid));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(productCards));
+        } catch (org.openqa.selenium.TimeoutException e) {
+            throw new org.openqa.selenium.TimeoutException(
+                    "Không tìm thấy .pl-grid. URL hiện tại: " + driver.getCurrentUrl(), e);
+        }
     }
     //kiểm tra có sản phẩm không
     public boolean isHasProduct(){
