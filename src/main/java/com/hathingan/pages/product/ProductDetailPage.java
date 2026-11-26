@@ -7,6 +7,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
 public class ProductDetailPage {
 
@@ -43,6 +44,7 @@ public class ProductDetailPage {
 
     private By quantityLimitMessage = By.xpath("//*[normalize-space()='Không thể chọn thêm.']");
     private By stockNotEnoughWarning = By.xpath("//*[normalize-space()='Kho không đủ hàng']");
+    private By headerCartCount = By.id("cart-count");
     private WebDriver driver;
     private WebDriverWait wait;
 
@@ -155,13 +157,28 @@ public class ProductDetailPage {
     }
     //thêm giảo hàng
     public void clickAddToCart() {
+        //lấy số lượng giỏ hàng trên header trước khi bấm thêm
+        int beforeCount = 0;
+        List<WebElement> badges = driver.findElements(headerCartCount);
+        if (!badges.isEmpty()) {
+            String text = badges.get(0).getText().trim().replace("+", "");
+            if (!text.isEmpty()) {
+                beforeCount = Integer.parseInt(text);
+            }
+        }
 
-        //chờ thông báo giỏ hàng cũ biến mất
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(cartToast));
+        //nhấn nút Thêm vào giỏ hàng
+        wait.until(ExpectedConditions.elementToBeClickable(buttonAddToCart)).click();
 
-        //chờ nút thêm vào giỏ hàng có thể nhấn được
-        WebElement button = wait.until(ExpectedConditions.elementToBeClickable(buttonAddToCart));
-        button.click();
+        // chờ số lượng trên #cart-count tăng lên (đảm bảo request AJAX đã lưu vào session xong)
+        final int expectedMinCount = beforeCount;
+        wait.until(d -> {
+            List<WebElement> currentBadges = d.findElements(headerCartCount);
+            if (currentBadges.isEmpty()) return false;
+            String currentText = currentBadges.get(0).getText().trim().replace("+", "");
+            if (currentText.isEmpty()) return false;
+            return Integer.parseInt(currentText) > expectedMinCount;
+        });
     }
     //lấy số lượng tồn kho
     public int getStock() {
@@ -183,6 +200,10 @@ public class ProductDetailPage {
         );
     }
 
+    //khi cố tình thêm vượt tồn kho số lượng giỏ hàng sẽ không tăng mà hiện cảnh báo
+    public void clickAddToCartWithoutWait() {
+        wait.until(ExpectedConditions.elementToBeClickable(buttonAddToCart)).click();
+    }
     public void waitForStockNotEnoughWarning() {
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(stockNotEnoughWarning)

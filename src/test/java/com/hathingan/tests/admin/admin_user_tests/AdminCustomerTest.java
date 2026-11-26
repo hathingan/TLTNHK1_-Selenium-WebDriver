@@ -496,8 +496,7 @@ public class AdminCustomerTest extends BaseTest {
                 "Không tìm thấy duy nhất một khách hàng");
 
         //kiểm tra trạng thái ban đầu
-        List<String> customerInfo =
-                adminCustomerPage.getCustomerInfo(0);
+        List<String> customerInfo = adminCustomerPage.getCustomerInfo(0);
 
         Assert.assertEquals(customerInfo.get(1),
                 email,

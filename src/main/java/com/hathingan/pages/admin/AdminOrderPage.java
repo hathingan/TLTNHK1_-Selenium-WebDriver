@@ -218,11 +218,16 @@ public class AdminOrderPage {
 
     //nhấn nút tìm kiếm và chờ tải
     public void clickSearchButton() {
+        List<WebElement> oldRows = driver.findElements(orderRows);
         wait.until(ExpectedConditions.elementToBeClickable(searchButton)).click();
-
+        if (!oldRows.isEmpty()) {
+            try {
+                wait.until(ExpectedConditions.stalenessOf(oldRows.get(0)));
+            } catch (TimeoutException ignored) {
+            }
+        }
         waitForOrdersLoaded();
     }
-
     //tìm kiếm theo từ khóa
     public void searchOrders(String keyword){
         enterKeyword(keyword);
@@ -264,37 +269,42 @@ public class AdminOrderPage {
     }
 
     //lọc đơn hàng theo trạng thái
-    public void filterOrderByStatus(String status){
-        By statusTab = By.cssSelector(".order-tab[data-status='" +status +"']");
+    public void filterOrderByStatus(String status) {
+        List<WebElement> oldRows = driver.findElements(orderRows);
+        By statusTab = By.cssSelector(".order-tab[data-status='" + status + "']");
         wait.until(ExpectedConditions.elementToBeClickable(statusTab)).click();
+        if (!oldRows.isEmpty()) {
+            try {
+                wait.until(ExpectedConditions.stalenessOf(oldRows.get(0)));
+            } catch (TimeoutException ignored) {
+            }
+        }
         waitForOrdersLoaded();
     }
 
     //nhấn nút hủy đơn hàng có mã tương ứng
     public void clickCancelOrder(String orderCode) {
-        WebElement button = wait.until(d -> {
-            try {WebElement row = findOrderRowByCode(d, orderCode);
+        By cancelButtonLocator = By.xpath(
+                "//tbody[@id='ordersTbody']/tr[" +
+                        "td[1][normalize-space(.)='" + orderCode.trim() + "']" +
+                        "]//button[contains(@class,'btn-cancel-order') and @data-action='delete']");
 
-                if (row == null) {
-                    return null;
+        wait.until(d -> {
+            try {
+                List<WebElement> buttons = d.findElements(cancelButtonLocator);
+                if (!buttons.isEmpty()) {
+                    WebElement button = buttons.get(0);
+                    if (button.isDisplayed() && button.isEnabled()) {
+                        button.click();
+                        return true;
+                    }
                 }
-
-                List<WebElement> buttons = row.findElements(cancelOrderButton);
-
-                if (!buttons.isEmpty()
-                        && buttons.get(0).isDisplayed()
-                        && buttons.get(0).isEnabled()) {
-                    return buttons.get(0);
-                }
-
-            } catch (StaleElementReferenceException e) {
-                return null;
+                return false;
+            } catch (StaleElementReferenceException | NoSuchElementException e) {
+                //trong truowngf hop AJAX vừa vẽ lại bảng đúng khoảnh khắc click, vòng polling tiếp theo sẽ tìm và click lại
+                return false;
             }
-
-            return null;
         });
-
-        button.click();
     }
 
     //xác nhận hủy

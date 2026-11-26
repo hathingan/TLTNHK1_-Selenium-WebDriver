@@ -318,10 +318,9 @@ public class AdminStaffTest extends BaseTest {
 
         //kiểm tra chuyển hướng đến trang quản lý khách hàng
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         boolean redirectedToCustomerManagement = wait.until(
-                ExpectedConditions.urlContains("/admin/customer")
-        );
+                ExpectedConditions.urlContains("/admin/customer"));
+
 
     }
 
@@ -481,8 +480,7 @@ public class AdminStaffTest extends BaseTest {
         adminStaffPage.clickExportExcel();
 
         //chờ file tải xuống hoàn tất
-        WebDriverWait downloadWait =
-                new WebDriverWait(driver, Duration.ofSeconds(30));
+        WebDriverWait downloadWait = new WebDriverWait(driver, Duration.ofSeconds(30));
 
         Path excelPath = downloadPath.resolve(
                 "danh_sach_nhan_vien.xlsx");
