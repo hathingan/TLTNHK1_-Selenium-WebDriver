@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # Kiểm tra website trên có truy cập được không
+
       - name: Check VPS website availability
         run: |
           URL="$BASE_URL/trang-chu"
@@ -83,7 +83,6 @@ jobs:
         if: always()
         run: mvn -B surefire-report:report-only
 
-#Xuất báo cáo khi chạy test xong
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
