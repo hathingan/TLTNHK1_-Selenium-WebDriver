@@ -8,9 +8,7 @@
 
     <test name="Ecommerce Functional Tests"
           preserve-order="true">
-
         <classes>
-
             <!-- 1. KIỂM THỬ ĐĂNG KÝ -->
             <class name="com.hathingan.tests.auth_test.SignUpTest"/>
 
@@ -29,11 +27,6 @@
             <!-- 6. KIỂM THỬ ĐƠN HÀNG -->
             <class name="com.hathingan.tests.OrderTest"/>
 
-
-            <!-- ================================= -->
-            <!--       NHÓM KIỂM THỬ ADMIN         -->
-            <!-- ================================= -->
-
             <!-- 7. QUẢN LÝ DANH MỤC -->
             <class name="com.hathingan.tests.admin.admin_product_brand_tests.AdminCategoryTest"/>
 
@@ -45,10 +38,8 @@
 
             <!-- 10. QUẢN LÝ KHÁCH HÀNG -->
             <class name="com.hathingan.tests.admin.admin_user_tests.AdminCustomerTest"/>
-
             <!-- 11. QUẢN LÝ NHÂN VIÊN -->
             <class name="com.hathingan.tests.admin.admin_user_tests.AdminStaffTest"/>
-
             <!-- 12. QUẢN LÝ ĐƠN HÀNG -->
             <class name="com.hathingan.tests.admin.AdminOrderTest"/>
 

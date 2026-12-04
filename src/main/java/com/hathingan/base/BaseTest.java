@@ -37,9 +37,9 @@ public class BaseTest {
         boolean isGitHubActions = "true".equalsIgnoreCase(System.getenv("GITHUB_ACTIONS"));
 
         // In cấu hình để kiểm tra trên log GitHub Actions
-        System.out.println("[CONFIG] baseUrl = " + baseUrl);
-        System.out.println("[CONFIG] homeUrl = " + homeUrl);
-        System.out.println("[CONFIG] isGitHubActions = " + isGitHubActions);
+        System.out.println("baseUrl = " + baseUrl);
+        System.out.println("homeUrl = " + homeUrl);
+        System.out.println("isGitHubActions = " + isGitHubActions);
 
         if (browser.equalsIgnoreCase("chrome")) {
 
@@ -58,15 +58,13 @@ public class BaseTest {
             prefs.put("download.default_directory", downloadPath);
             prefs.put("download.prompt_for_download", false);
             prefs.put("download.directory_upgrade", true);
+            prefs.put("safebrowsing.enabled", false);
             options.setExperimentalOption("prefs", prefs);
 
-            //bật Headless và các cờ tối ưu Linux khi chạy trên GitHub Actions
-            if (isGitHubActions) {
-                options.addArguments("--headless=new");
-                options.addArguments("--window-size=1920,1080");
-                options.addArguments("--no-sandbox"); // vo hiẹu cơ chế bảo mật sandbox
-                options.addArguments("--disable-dev-shm-usage");
-                options.addArguments("--disable-gpu");
+            if (baseUrl != null && baseUrl.startsWith("http://")) {
+                java.net.URI uri = java.net.URI.create(baseUrl);
+                String origin = uri.getScheme() + "://" + uri.getAuthority();
+                options.addArguments("--unsafely-treat-insecure-origin-as-secure=" + origin);
             }
 
             driver = new ChromeDriver(options);
@@ -84,15 +82,13 @@ public class BaseTest {
         try {
             // Chụp ảnh màn hình nếu ca kiểm thử thất bại
             if (driver != null && result.getStatus() == ITestResult.FAILURE) {
-                captureScreenshot(result.getName());
-            }
+                captureScreenshot(result.getName());}
         } finally {
             if (driver != null) {
                 driver.quit();
             }
         }
     }
-
     private void captureScreenshot(String testName) {
         try {
             Path screenshotDir = Paths.get("target", "screenshots");
@@ -106,9 +102,9 @@ public class BaseTest {
             Path destPath = screenshotDir.resolve(fileName);
             Files.copy(srcFile.toPath(), destPath, StandardCopyOption.REPLACE_EXISTING);
 
-            System.out.println("[SCREENSHOT] Đã lưu ảnh lỗi tại: " + destPath.toAbsolutePath());
+            System.out.println("Đã lưu ảnh lỗi tại: " + destPath.toAbsolutePath());
         } catch (IOException e) {
-            System.err.println("[SCREENSHOT] Không thể lưu ảnh chụp màn hình: " + e.getMessage());
+            System.err.println("Không thể lưu ảnh chụp màn hình: " + e.getMessage());
         }
     }
 

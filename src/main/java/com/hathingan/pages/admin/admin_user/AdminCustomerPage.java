@@ -243,22 +243,22 @@ public class AdminCustomerPage {
     // lọc khách hàng theo trạng thái tài khoản
     public void filterCustomerByStatus(String status) {
 
-        //lấy bảng hiện tại để theo dõi việc tải lại trang
-        WebElement oldTable = wait.until(ExpectedConditions.visibilityOfElementLocated(customerTable));
-
+        String previousUrl = driver.getCurrentUrl();
         // chọn trạng thái cần lọc
         WebElement dropdown = wait.until(ExpectedConditions.elementToBeClickable(statusFilter));
-
         Select select = new Select(dropdown);
         select.selectByValue(status);
 
         // nhấn nút tìm kiếm
-        wait.until(ExpectedConditions.elementToBeClickable(filterButton)).click();
+        try {
+            if (driver.getCurrentUrl().equals(previousUrl)) {
+                driver.findElement(filterButton).click();
+            }
+        } catch (WebDriverException ignored) {
+        }
 
-        // chờ bảng cũ được thay thế sau khi gửi form GET
-        wait.until(ExpectedConditions.stalenessOf(oldTable));
-
-        // chờ trang khách hàng hiển thị lại
+        // chờ URL cập nhật tham số lọc và trang hiển thị lại
+        wait.until(d -> d.getCurrentUrl().contains("status=" + status));
         waitForAdminCustomer();
     }
 

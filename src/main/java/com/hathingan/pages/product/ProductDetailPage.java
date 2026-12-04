@@ -44,6 +44,8 @@ public class ProductDetailPage {
 
     private By quantityLimitMessage = By.xpath("//*[normalize-space()='Không thể chọn thêm.']");
     private By stockNotEnoughWarning = By.xpath("//*[normalize-space()='Kho không đủ hàng']");
+
+    private By outOfStockHint = By.cssSelector(".pd-stock-hint--out"); //thông báo tạm hết hàng
     private By headerCartCount = By.id("cart-count");
     private WebDriver driver;
     private WebDriverWait wait;
@@ -214,5 +216,24 @@ public class ProductDetailPage {
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(stockNotEnoughWarning)
         ).getText().trim();
+    }
+
+    //chờ thông báo tạm hết hàng hiển thị
+    public void waitForOutOfStockHint() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(outOfStockHint));
+    }
+
+    // kiểm tra thông báo tạm hết hàng có hiển thị hay không
+    public boolean isOutOfStockHintDisplayed() {
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(outOfStockHint)).isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // lấy phần nội dung văn bản thông báo hết hàng
+    public String getOutOfStockHintText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(outOfStockHint)).getText().trim();
     }
 }

@@ -115,7 +115,7 @@ public class AdminOrderTest extends BaseTest {
         adminOrderPage.openOrders();
 
         //tìm kiếm đơn hàng theo mã đơn
-        String expectedOrderCode = "ORD17921642877284641";
+        String expectedOrderCode = "ORD17960870497626891";
         adminOrderPage.searchOrders(expectedOrderCode);
         List<String>orderCodes = adminOrderPage.getOrderCodes();
         Assert.assertEquals(orderCodes.size(), 1,
@@ -126,7 +126,7 @@ public class AdminOrderTest extends BaseTest {
                 "Mã đơn được hiênr thị phải trungf khớp");
 
         //tìm theo tên khách hàng
-        String expectedName = "Nam";
+        String expectedName = "Ngan";
         adminOrderPage.searchOrders(expectedName);
         List<String>cusNames = adminOrderPage.getCustomerNames();
 

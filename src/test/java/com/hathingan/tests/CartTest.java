@@ -2,6 +2,7 @@ package com.hathingan.tests;
 
 import com.hathingan.base.BaseTest;
 import com.hathingan.pages.CartPage;
+import com.hathingan.pages.SearchPage;
 import com.hathingan.pages.product.ProductDetailPage;
 import com.hathingan.pages.product.ProductPage;
 import com.hathingan.utils.ConfigReader;
@@ -551,6 +552,41 @@ public class CartTest extends BaseTest {
         Assert.assertTrue(
                 totalAfter > totalBefore,
                 "Tổng tiền chưa được tính lại sau khi tăng số lượng");
+    }
+
+    //TC_CART_12 (Thêm sản phẩm hết hàng vào giỏ)
+    @Test
+    public void testAddProductOutStock(){
+        SearchPage searchPage = new SearchPage(driver);
+        searchPage.enterSearchKey("Sữa bột Similac 5G");
+
+        searchPage.waitForSearchSuggestions();
+        searchPage.clickViewAllResults();
+        searchPage.waitForSearchResultPage();
+
+        // chọn sản phẩm đầu tiên trong kết quả tìm kiếm để mở trang chi tiết
+        productPage.waitForProducts();
+        productPage.clickFirstProduct();
+        detailPage.waitForProductName();
+
+        // kiểm tra sản phẩm có tồn kho = 0 và hiển thị thông báo tạm hết hàng
+        Assert.assertEquals(detailPage.getStock(),
+                0,
+                "Sản phẩm kiểm thử phải có tồn kho bằng 0");
+
+        Assert.assertTrue(detailPage.isOutOfStockHintDisplayed(),
+                "Không hiển thị thông báo tạm hết hàng trên trang chi tiết");
+
+        Assert.assertEquals(detailPage.getOutOfStockHintText(),
+                "Tạm hết hàng",
+                "Nội dung thông báo hết hàng không đúng");
+
+       //cố tình thêm sản phẩm vào giỏ
+        detailPage.clickAddToCartWithoutWait();
+
+        openCart();
+        Assert.assertTrue(cartPage.isCartEmpty(),
+                "Giỏ hàng trống, không được thêm sản phẩm tạm hết hàng vào giỏ");
     }
 
 }

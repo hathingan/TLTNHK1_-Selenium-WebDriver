@@ -1,9 +1,6 @@
 package com.hathingan.pages.order;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -59,30 +56,38 @@ public class CheckoutPage {
 
     }
 
-    //chờ trang thanh toán xuấ hiện
+    // chờ trang thanh toán xuất hiện
     public void waitForCheckoutPage() {
+        wait.until(ExpectedConditions.urlContains("/thanh-toan"));
         wait.until(ExpectedConditions.visibilityOfElementLocated(checkoutForm));
-
-    }
-
-    //kiểm tra trangg thanh toán có hiển thị
-    public boolean isCheckoutPageDisplayed() {
-        return !driver.findElements(checkoutForm).isEmpty();
     }
 
     public void selectedStandardDelivery() {
-        wait.until(ExpectedConditions.elementToBeClickable(standardDelivery)).click();
-
+        WebElement radio = wait.until(
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector("input[name='deliveryMethod'][value='standard']")));
+        if (!radio.isSelected()) {
+            wait.until(ExpectedConditions.elementToBeClickable(standardDelivery)).click();
+        }
     }
 
     public void selectedCOD() {
-        wait.until(ExpectedConditions.elementToBeClickable(codPayment)).click();
-
+        WebElement radio = wait.until(
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector("input[name='paymentMethod'][value='cod']")));
+        if (!radio.isSelected()) {
+            WebElement label = driver.findElement(codPayment);
+            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", label);
+            wait.until(ExpectedConditions.elementToBeClickable(label)).click();
+        }
     }
 
     public void selectedVNPAY() {
-        wait.until(ExpectedConditions.elementToBeClickable(vnpayPayment)).click();
-
+        WebElement radio = wait.until(
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector("input[name='paymentMethod'][value='vnpay']")));
+        if (!radio.isSelected()) {
+            WebElement label = driver.findElement(vnpayPayment);
+            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", label);
+            wait.until(ExpectedConditions.elementToBeClickable(label)).click();
+        }
     }
 
     public void acceptTerms() {
@@ -223,11 +228,9 @@ public class CheckoutPage {
     public String submitCodOrderAndGetId(CheckoutPage checkoutPage) {
         orderWithCOD();
         wait.until(
-                ExpectedConditions.urlContains("/dat-hang-thanh-cong")
-        );
+                ExpectedConditions.urlContains("/dat-hang-thanh-cong"));
 
-        java.util.regex.Matcher matcher =
-                java.util.regex.Pattern
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
                         .compile("[?&]orderId=(\\d+)")
                         .matcher(driver.getCurrentUrl());
 

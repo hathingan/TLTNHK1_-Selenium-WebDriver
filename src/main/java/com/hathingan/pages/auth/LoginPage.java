@@ -7,6 +7,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
 public class LoginPage {
     private WebDriver driver;
@@ -73,21 +74,21 @@ public class LoginPage {
     }
 
     public void waitForLoginSuccess() {
-        WebDriverWait loginWait = new WebDriverWait(
-                driver,
-                Duration.ofSeconds(10)
-        );
+        wait.until(d -> {
+            //nếu hiện thông báo lỗi đăng nhập thì báo ngay để không phải chờ 10s
+            List<WebElement> errorBoxes = d.findElements(By.cssSelector("#alertBox.alert-error, .alert-danger"));
+            if (!errorBoxes.isEmpty() && errorBoxes.get(0).isDisplayed()) {
+                throw new AssertionError("Đăng nhập thất bại: " + errorBoxes.get(0).getText().trim());
+            }
 
-        //chờ thông báo đăng nhập thành công
-        loginWait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        By.cssSelector("#alertBox.alert-success")
-                )
-        );
+            //đăng nhập thành công nếu hiện alert-success hoặc đã chuyển hướng khỏi trang /login
+            List<WebElement> successBoxes = d.findElements(By.cssSelector("#alertBox.alert-success"));
+            boolean hasSuccessAlert = !successBoxes.isEmpty() && successBoxes.get(0).isDisplayed();
+            String url = d.getCurrentUrl();
+            boolean redirected = url.contains("/trang-chu") || url.contains("/admin");
 
-        //chờ rời khỏi giao diện đăng nhập
-        loginWait.until(d -> !d.getCurrentUrl()
-                        .contains("/JSP/auth/login.jsp"));
+            return hasSuccessAlert || redirected;
+        });
     }
     public boolean isLoginSuccess(){
         return !driver.findElements( By.cssSelector("#alertBox.alert-success")).isEmpty();

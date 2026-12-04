@@ -485,7 +485,7 @@ public class AdminCustomerTest extends BaseTest {
         login();
         openAdMinCustomerPage();
 
-        String email = "minhanh.tran@gmail.com";
+        String email = "hoangquocbao@gmail.com";
 
         //tìm kiếm khách hàng
         adminCustomerPage.searchCustomer(email);

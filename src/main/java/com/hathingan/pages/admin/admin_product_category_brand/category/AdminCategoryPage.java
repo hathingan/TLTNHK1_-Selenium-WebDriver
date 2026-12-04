@@ -136,29 +136,18 @@ public class AdminCategoryPage {
     }
 
     // chờ danh mục xuất hiện sau khi thêm hoặc cập nhật lại
-    public boolean waitForCategoryDisplayed(String name) {
-        return wait.withMessage("Không tìm thấy danh mục: " + name)
+    public boolean waitForCategoryDisplayed(String categoryName) {
+        return wait.ignoring(StaleElementReferenceException.class)
+                .ignoring(WebDriverException.class)
                 .until(d -> {
-
-            try {
-
-                List<WebElement> rows = d.findElements(categoryRows);
-
-                for (WebElement row : rows) {
-
-                    if (row.isDisplayed()
-                            && row.getText().contains(name)) {
-
-                        return true;
+                    List<WebElement> rows = d.findElements(By.cssSelector("#categoryRows tr"));
+                    for (WebElement row : rows) {
+                        if (row.getText().contains(categoryName)) {
+                            return true;
+                        }
                     }
-                }
-
-                return false;
-
-            } catch (StaleElementReferenceException e) {
-                return false;
-            }
-        });
+                    return false;
+                });
     }
 
     // chờ danh mục không hiển thị
