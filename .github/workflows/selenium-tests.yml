@@ -14,8 +14,6 @@ permissions:
 
 jobs:
   selenium-tests:
-#    name: Run Selenium Tests
-#    runs-on: [self-hosted, windows, x64]
     name: Run Selenium Tests (GitHub Cloud)
     runs-on: ubuntu-latest
 
@@ -28,47 +26,25 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-
-      # Cấu hình Maven đã cài trên máy Runner
-      - name: Set up Maven
-        shell: powershell
-        run: |
-          $mavenHome = "F:\Maven\apache-maven-3.9.16-bin\apache-maven-3.9.16"
-          $mavenBin = Join-Path $mavenHome "bin"
-          $mvn = Join-Path $mavenBin "mvn.cmd"
-
-          if (-not (Test-Path $mvn)) {
-            Write-Error "Khong tim thay Maven tai: $mvn"
-            exit 1
-          }
-
-          Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
-          & $mvn -version
-
       # Kiểm tra website trên có truy cập được không
-      - name: Check VPS website
-        shell: powershell
+      - name: Check VPS website availability
         run: |
-          $url = "$env:BASE_URL/trang-chu"
-
-          try {
-            $response = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
-            Write-Host "VPS Website is reachable. HTTP status: $($response.StatusCode)"
-          }
-          catch {
-            Write-Error "Khong truy cap duoc website tren VPS ($url). Hay kiem tra Tomcat va MySQL tren server."
+          URL="$BASE_URL/trang-chu"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$URL")
+          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
+            echo "VPS Website is reachable. HTTP status: $STATUS"
+          else
+            echo "Khong truy cap duoc website tren VPS ($URL). HTTP status: $STATUS"
             exit 1
-          }
+          fi
 
-      # Chạy test và đo tổng thời gian
       - name: Run Selenium tests
-        shell: powershell
         env:
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
@@ -80,36 +56,34 @@ jobs:
           DB_USERNAME: milkuser
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
-          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          START_TIME=$(date +%s)
 
-          mvn -B clean test "-DbaseUrl=$env:BASE_URL"
-          $testExitCode = $LASTEXITCODE
+          set +e
+          mvn -B clean test "-DbaseUrl=$BASE_URL"
+          TEST_EXIT_CODE=$?
+          set -e
 
-          $timer.Stop()
+          END_TIME=$(date +%s)
+          TOTAL_SECONDS=$((END_TIME - START_TIME))
+          FORMATTED_TIME=$(printf "%02d:%02d:%02d" $((TOTAL_SECONDS/3600)) $((TOTAL_SECONDS%3600/60)) $((TOTAL_SECONDS%60)))
 
-          $duration = $timer.Elapsed
-          $totalSeconds = [math]::Round($duration.TotalSeconds, 2)
-          $formattedTime = $duration.ToString("hh\:mm\:ss")
+          echo "=========================================="
+          echo "TOTAL TEST EXECUTION TIME: $FORMATTED_TIME"
+          echo "TOTAL SECONDS: $TOTAL_SECONDS"
+          echo "=========================================="
 
-          Write-Host "=========================================="
-          Write-Host "TOTAL TEST EXECUTION TIME: $formattedTime"
-          Write-Host "TOTAL SECONDS: $totalSeconds"
-          Write-Host "=========================================="
+          {
+            echo "Test execution time: $FORMATTED_TIME"
+            echo "Total seconds: $TOTAL_SECONDS"
+          } > test-execution-time.txt
 
-          @"
-          Test execution time: $formattedTime
-          Total seconds: $totalSeconds
-          "@ | Out-File -FilePath test-execution-time.txt -Encoding utf8
+          exit $TEST_EXIT_CODE
 
-          exit $testExitCode
-
-      # Tạo báo cáo kiểm thử
       - name: Generate Surefire HTML report
         if: always()
-        shell: powershell
         run: mvn -B surefire-report:report-only
 
-      # Lưu báo cáo kiểm thử
+#Xuất báo cáo khi chạy test xong
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
