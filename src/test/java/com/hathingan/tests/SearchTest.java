@@ -40,7 +40,7 @@ public class SearchTest extends BaseTest {
         searchPage.enterSearchKey("abc643");
         searchPage.waitForNoSearchResult();
         Assert.assertTrue(searchPage.isNoSearchResult(),
-                "Không tìm thấy sản phẩm phù hợp");
+                "Có hiển thị sản phẩm phù hợp");
 
     }
 

@@ -14,11 +14,13 @@ permissions:
 
 jobs:
   selenium-tests:
-    name: Run Selenium Tests
-    runs-on: [self-hosted, windows, x64]
+#    name: Run Selenium Tests
+#    runs-on: [self-hosted, windows, x64]
+    name: Run Selenium Tests (GitHub Cloud)
+    runs-on: ubuntu-latest
 
     env:
-      BASE_URL: http://localhost:8080/project
+      BASE_URL: http://160.22.161.140.nip.io:8080/project
       BROWSER: chrome
       CI: "true"
 
@@ -33,7 +35,7 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # cấu hình Maven đã cài trên máy Runner
+      # Cấu hình Maven đã cài trên máy Runner
       - name: Set up Maven
         shell: powershell
         run: |
@@ -49,22 +51,22 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
           & $mvn -version
 
-      # kiểm tra website local có truy cập được không
-      - name: Check local website
+      # Kiểm tra website trên có truy cập được không
+      - name: Check VPS website
         shell: powershell
         run: |
-          $url = "http://localhost:8080/project/trang-chu"
+          $url = "$env:BASE_URL/trang-chu"
 
           try {
-            $response = Invoke-WebRequest -Uri $url -TimeoutSec 15 -UseBasicParsing
-            Write-Host "Website is reachable. HTTP status: $($response.StatusCode)"
+            $response = Invoke-WebRequest -Uri $url -TimeoutSec 20 -UseBasicParsing
+            Write-Host "VPS Website is reachable. HTTP status: $($response.StatusCode)"
           }
           catch {
-            Write-Error "Khong truy cap duoc website. Hay kiem tra Tomcat va MySQL."
+            Write-Error "Khong truy cap duoc website tren VPS ($url). Hay kiem tra Tomcat va MySQL tren server."
             exit 1
           }
 
-      # chạy Selenium TestNG và đo tổng thời gian
+      # Chạy test và đo tổng thời gian
       - name: Run Selenium tests
         shell: powershell
         env:
@@ -74,10 +76,13 @@ jobs:
           VNPAY_CARD_HOLDER: ${{ secrets.VNPAY_CARD_HOLDER }}
           VNPAY_CARD_DATE: ${{ secrets.VNPAY_CARD_DATE }}
           VNPAY_OTP: ${{ secrets.VNPAY_OTP }}
+          DB_URL: jdbc:mysql://160.22.161.140:3306/milk_shop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+          DB_USERNAME: milkuser
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           $timer = [System.Diagnostics.Stopwatch]::StartNew()
 
-          mvn -B clean test
+          mvn -B clean test "-DbaseUrl=$env:BASE_URL"
           $testExitCode = $LASTEXITCODE
 
           $timer.Stop()

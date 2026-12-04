@@ -123,8 +123,8 @@ public class AdminStaffTest extends BaseTest {
         Assert.assertTrue(adminStaffPage.isStaffListDisplayed(),
                 "Danh sách nhân viên không được hiển thị");
 
-        String searchName = "Minh";
-        String searchEmail = "hathingan887@gmail.com";
+        String searchName = "Lan";
+        String searchEmail = "nguyenthilan@gmail.com";
 
         //tìm  kiếm theo tên
         adminStaffPage.searchStaff(searchName);
@@ -166,9 +166,19 @@ public class AdminStaffTest extends BaseTest {
         adminStaffPage.enterNewStaffInfo(newName, newEmail, role);
         adminStaffPage.submitAddStaffForm();
 
-        //kiểm tra chuyển hướng sau khi thêm thành công
-        Assert.assertTrue(driver.getCurrentUrl().contains("success=added"),
-                "Không chuyển hướng về trang quản lý nhân viên với tham số success=added");
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        boolean redirected = wait.until(d -> {
+            String url = d.getCurrentUrl();
+            if (url.contains("error=")) {
+                throw new AssertionError("Thêm nhân viên thất bại - URL trả về lỗi: " + url);
+            }
+            return url.contains("success=added");
+        });
+
+        //kiểm tra chuyển hướng khi thêm thành công
+        Assert.assertTrue(redirected,
+                "Không chuyển hướng về trang quản lý nhân viên với tham số success=added. URL hiện tại: "
+                        + driver.getCurrentUrl());
 
         //kiểm tra thông báo thêm thành công
         Assert.assertEquals(adminStaffPage.getMessaageSuccess(),
@@ -310,16 +320,23 @@ public class AdminStaffTest extends BaseTest {
                 "Tài khoản chưa được mở khóa ");
 
         adminStaffPage.logoutAdmin();
-        //thử đăng nhập bằng tài khoản bị khóa
+        // chờ trang đăng xuất chuyển hướng hoàn tất trước khi đăng nhập lại
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.or(ExpectedConditions.urlContains("/login"),
+                ExpectedConditions.urlContains("/trang-chu"))
+        );
+        //thử đăng nhập bằng tài khoản đã mở khóa
         driver.get(ConfigReader.get("baseUrl") + ConfigReader.get("loginPath"));
         loginPage.enterUsername(email);
         loginPage.enterPassword(password);
         loginPage.clickLogin();
+        loginPage.waitForLoginSuccess();
 
         //kiểm tra chuyển hướng đến trang quản lý khách hàng
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         boolean redirectedToCustomerManagement = wait.until(
                 ExpectedConditions.urlContains("/admin/customer"));
+        Assert.assertTrue(redirectedToCustomerManagement,
+                "Tài khoản nhân viên sau khi mở khóa phải truy cập được trang quản lý khách hàng");
 
 
     }

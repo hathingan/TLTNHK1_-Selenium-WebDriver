@@ -2,6 +2,7 @@ package com.hathingan.pages.admin.admin_product_category_brand.product;
 
 import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -134,7 +135,10 @@ public class AdminProductCreatePage {
 
     //lưu sản phẩm
     public void clickSaveProduct() {
-        wait.until(ExpectedConditions.elementToBeClickable(saveButton)).click();
+        WebElement btn = wait.until(ExpectedConditions.presenceOfElementLocated(saveButton));
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("window.scrollTo(0, 0);");
+        wait.until(ExpectedConditions.elementToBeClickable(btn)).click();
     }
 
     //lấy thông báo lỗi
@@ -144,11 +148,14 @@ public class AdminProductCreatePage {
 
     // kiểm tra đã chuyển về trang quản lý sản phẩm
     public boolean isRedirectedToProductList() {
-        return wait.until(driver ->
-                driver.getCurrentUrl().matches(
-                        ".*\\/admin\\/products(?:\\?.*)?$"
-                )
-        );
+        return wait.until(d -> {
+            if (!d.findElements(errorMessage).isEmpty() && d.findElement(errorMessage).isDisplayed()) {
+                throw new AssertionError("Tạo sản phẩm thất bại: "
+                        + d.findElement(errorMessage).getText().trim());
+            }
+            String url = d.getCurrentUrl();
+            return url.contains("/admin/products") && !url.contains("/create");
+        });
     }
     //kiểm tra vẫn ở trang thêm sản phẩm
     public boolean isCreateProductPageDisplayed() {
