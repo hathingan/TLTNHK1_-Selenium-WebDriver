@@ -50,7 +50,7 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
           & $mvn -version
 
-      # kiểm tra website trên có truy cập được không
+      # Kiểm tra website trên VPS có truy cập được không
       - name: Check VPS website availability
         shell: powershell
         run: |
@@ -66,32 +66,26 @@ jobs:
           }
 
       # Khôi phục dữ liệu sạch trên MySQL trước khi chạy test
-      - name: Reset MySQL Database
+      - name: Reset VPS MySQL Database
         shell: powershell
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           $sqlFile = "src\test\resources\milk_shop_clean.sql"
+          $mysqlPath = "C:\xampp\mysql\bin\mysql.exe"
+
           if (-not (Test-Path $sqlFile)) {
             Write-Error "Khong tim thay file du lieu goc tai: $sqlFile"
             exit 1
           }
 
-          # Tìm lệnh mysql.exe trên máy Windows runner
-          $mysqlCmd = Get-Command mysql -ErrorAction SilentlyContinue
-          if (-not $mysqlCmd) {
-            $mysqlPath = Get-ChildItem "C:\Program Files\MySQL" -Recurse -Filter "mysql.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-          } else {
-            $mysqlPath = $mysqlCmd.Source
-          }
-
-          if (-not $mysqlPath) {
-            Write-Error "Khong tim thay mysql.exe tren may Windows Runner. Hay cai MySQL Client hoac them vao PATH."
+          if (-not (Test-Path $mysqlPath)) {
+            Write-Error "Khong tim thay mysql.exe tai: $mysqlPath"
             exit 1
           }
 
           Write-Host "Dang nap lai du lieu sach vao VPS MySQL..."
-          Get-Content $sqlFile -Raw -Encoding UTF8 | & $mysqlPath -h 160.22.161.140 -P 3306 -u milkuser "-p$env:DB_PASSWORD" --default-character-set=utf8mb4 milk_shop
+          cmd /c "`"$mysqlPath`" -h 160.22.161.140 -P 3306 -u milkuser -p`"$env:DB_PASSWORD`" --default-character-set=utf8mb4 milk_shop < `"$sqlFile`""
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Nap du lieu vao VPS MySQL that bai!"
             exit 1
