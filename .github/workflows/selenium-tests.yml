@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   selenium-tests:
-    name: Run Selenium Tests (Self-Hosted Windows)
+    name: Run Selenium Tests
     runs-on: [self-hosted, windows, x64]
 
     env:
@@ -51,7 +51,7 @@ jobs:
           & $mvn -version
 
       # Kiểm tra website trên có truy cập được không
-      - name: Check VPS website availability
+      - name: Check website 
         shell: powershell
         run: |
           $url = "$env:BASE_URL/trang-chu"
