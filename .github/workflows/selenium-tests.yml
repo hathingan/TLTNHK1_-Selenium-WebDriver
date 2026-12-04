@@ -50,7 +50,7 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
           & $mvn -version
 
-      # Kiểm tra website trên VPS có truy cập được không
+      # Kiểm tra website trên có truy cập được không
       - name: Check VPS website availability
         shell: powershell
         run: |
@@ -64,33 +64,6 @@ jobs:
             Write-Error "Khong truy cap duoc website tren VPS ($url). Hay kiem tra Tomcat va MySQL."
             exit 1
           }
-
-      # Khôi phục dữ liệu sạch trên MySQL trước khi chạy test
-      - name: Reset VPS MySQL Database
-        shell: powershell
-        env:
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-        run: |
-          $sqlFile = "src\test\resources\milk_shop_clean.sql"
-          $mysqlPath = "C:\xampp\mysql\bin\mysql.exe"
-
-          if (-not (Test-Path $sqlFile)) {
-            Write-Error "Khong tim thay file du lieu goc tai: $sqlFile"
-            exit 1
-          }
-
-          if (-not (Test-Path $mysqlPath)) {
-            Write-Error "Khong tim thay mysql.exe tai: $mysqlPath"
-            exit 1
-          }
-
-          Write-Host "Dang nap lai du lieu sach vao VPS MySQL..."
-          cmd /c "`"$mysqlPath`" -h 160.22.161.140 -P 3306 -u milkuser -p`"$env:DB_PASSWORD`" --default-character-set=utf8mb4 milk_shop < `"$sqlFile`""
-          if ($LASTEXITCODE -ne 0) {
-            Write-Error "Nap du lieu vao VPS MySQL that bai!"
-            exit 1
-          }
-          Write-Host "Da khoi phuc du lieu sach thanh cong!"
 
       # Chạy Selenium TestNG và đo tổng thời gian
       - name: Run Selenium tests
