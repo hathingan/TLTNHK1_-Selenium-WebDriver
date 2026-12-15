@@ -1,4 +1,3 @@
-
 package com.hathingan.utils;
 
 import java.sql.Connection;
@@ -8,32 +7,43 @@ import java.sql.SQLException;
 
 public class TestDataCleaner {
 
+    private Connection getConnection() throws ClassNotFoundException, SQLException {
+        String driver = getSetting("DB_DRIVER", "db.driver");
+        String url = getSetting("DB_URL", "db.url");
+        String username = getSetting("DB_USERNAME", "db.username");
+        String password = getSetting("DB_PASSWORD", "db.password");
+
+        Class.forName(driver);
+        return DriverManager.getConnection(url, username, password);
+    }
+
+    private String getSetting(String envKey, String configKey) {
+        String envValue = System.getenv(envKey);
+        if (envValue != null && !envValue.trim().isEmpty()) {
+            return envValue.trim();
+        }
+        return ConfigReader.get(configKey);
+    }
+
+
     //xóa tài khoản khách hàng kiểm thử theo email
     public void deleteCustomerByEmail(String email) {
 
         String sql = "DELETE FROM users WHERE email = ? AND role = 'customer'";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try (Connection connection = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"));
+            statement.setString(1, email);
 
-                 PreparedStatement statement = connection.prepareStatement(sql)) {
+            int rowsDeleted = statement.executeUpdate();
 
-                statement.setString(1, email);
-
-                int rowsDeleted = statement.executeUpdate();
-
-                if (rowsDeleted > 0) {
-                    System.out.println(
-                            "Đã xóa tài khoản kiểm thử: " + email);
-                } else {
-                    System.out.println(
-                            "Không tìm thấy tài khoản kiểm thử: " + email);
-                }
+            if (rowsDeleted > 0) {
+                System.out.println(
+                        "Đã xóa tài khoản kiểm thử: " + email);
+            } else {
+                System.out.println(
+                        "Không tìm thấy tài khoản kiểm thử: " + email);
             }
 
         } catch (ClassNotFoundException | SQLException e) {
@@ -47,26 +57,18 @@ public class TestDataCleaner {
 
         String sql = "DELETE FROM users WHERE email = ? AND role = 'staff'";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try (Connection connection = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"));
+            statement.setString(1, email);
 
-                 PreparedStatement statement = connection.prepareStatement(sql)) {
+            int rowsDeleted = statement.executeUpdate();
 
-                statement.setString(1, email);
-
-                int rowsDeleted = statement.executeUpdate();
-
-                if (rowsDeleted > 0) {
-                    System.out.println(
-                            "Đã xóa tài khoản nhân viên kiểm thử: " + email);
-                } else {
-                    System.out.println("Không tìm thấy tài khoản nhân viên kiểm thử: " + email);
-                }
+            if (rowsDeleted > 0) {
+                System.out.println(
+                        "Đã xóa tài khoản nhân viên kiểm thử: " + email);
+            } else {
+                System.out.println("Không tìm thấy tài khoản nhân viên kiểm thử: " + email);
             }
 
         } catch (ClassNotFoundException | SQLException e) {
@@ -85,64 +87,57 @@ public class TestDataCleaner {
 
         String updateOrderSql = "UPDATE orders SET status = 'pending' WHERE order_code = ?";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection connection = getConnection()) {
 
-            try (Connection connection = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"))) {
+            // kiểm tra đơn hàng có tồn tại không
+            String currentStatus;
 
-                // kiểm tra đơn hàng có tồn tại không
-                String currentStatus;
+            try (PreparedStatement statement = connection.prepareStatement(checkOrderSql)) {
 
-                try (PreparedStatement statement = connection.prepareStatement(checkOrderSql)) {
+                statement.setString(1, orderCode);
 
-                    statement.setString(1, orderCode);
+                try (java.sql.ResultSet rs = statement.executeQuery()) {
 
-                    try (java.sql.ResultSet rs = statement.executeQuery()) {
-
-                        if (!rs.next()) {
-                            throw new SQLException(
-                                    "Không tìm thấy đơn hàng kiểm thử: "
-                                            + orderCode
-                            );
-                        }
-
-                        currentStatus = rs.getString("status");
+                    if (!rs.next()) {
+                        throw new SQLException(
+                                "Không tìm thấy đơn hàng kiểm thử: "
+                                        + orderCode
+                        );
                     }
+
+                    currentStatus = rs.getString("status");
                 }
+            }
 
-                //nếu đã ở trạng thái pending thì không cần cập nhật
-                if ("pending".equalsIgnoreCase(currentStatus)) {
+            //nếu đã ở trạng thái pending thì không cần cập nhật
+            if ("pending".equalsIgnoreCase(currentStatus)) {
 
-                    System.out.println("Đơn hàng đã ở trạng thái chờ xử lý: " + orderCode);
+                System.out.println("Đơn hàng đã ở trạng thái chờ xử lý: " + orderCode);
 
-                    return;
-                }
+                return;
+            }
 
-                //khôi phục trạng thái đơn hàng
-                try (PreparedStatement statement = connection.prepareStatement(updateOrderSql)) {
+            //khôi phục trạng thái đơn hàng
+            try (PreparedStatement statement = connection.prepareStatement(updateOrderSql)) {
 
-                    statement.setString(1, orderCode);
+                statement.setString(1, orderCode);
 
-                    int rowsUpdated = statement.executeUpdate();
+                int rowsUpdated = statement.executeUpdate();
 
-                    if (rowsUpdated == 1) {
+                if (rowsUpdated == 1) {
 
-                        System.out.println("Đã khôi phục đơn hàng về chờ xử lý: " + orderCode);
+                    System.out.println("Đã khôi phục đơn hàng về chờ xử lý: " + orderCode);
 
-                    } else {
-                        throw new SQLException("Không thể khôi phục trạng thái đơn hàng: "
-                                        + orderCode);
-                    }
+                } else {
+                    throw new SQLException("Không thể khôi phục trạng thái đơn hàng: "
+                            + orderCode);
                 }
             }
 
         } catch (ClassNotFoundException | SQLException e) {
 
             throw new RuntimeException("Không thể khôi phục trạng thái đơn hàng: "
-                            + orderCode, e);
+                    + orderCode, e);
         }
     }
 
@@ -152,27 +147,18 @@ public class TestDataCleaner {
 
         String sql = "DELETE FROM brands WHERE slug = ?";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try (Connection connection = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"));
+            statement.setString(1, slug);
 
-                 PreparedStatement statement = connection.prepareStatement(sql)) {
+            int rowsDeleted = statement.executeUpdate();
 
-                statement.setString(1, slug);
+            if (rowsDeleted > 0) {
+                System.out.println("Đã xóa thương hiệu kiểm thử: " + slug);
 
-                int rowsDeleted = statement.executeUpdate();
-
-                if (rowsDeleted > 0) {
-                    System.out.println("Đã xóa thương hiệu kiểm thử: " + slug);
-
-                } else {
-                    System.out.println("Không tìm thấy thương hiệu: " + slug);
-                }
-
+            } else {
+                System.out.println("Không tìm thấy thương hiệu: " + slug);
             }
 
         } catch (ClassNotFoundException | SQLException e) {
@@ -186,23 +172,14 @@ public class TestDataCleaner {
 
         String sql = "DELETE FROM categories WHERE slug = ?";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try (Connection connection = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"));
+            statement.setString(1, slug);
 
-                 PreparedStatement statement = connection.prepareStatement(sql)) {
-
-                statement.setString(1, slug);
-
-                int rowsDeleted = statement.executeUpdate();
-                if (rowsDeleted > 0) {
-                    System.out.println("Đã xóa danh mục kiểm thử có slug: " + slug);
-                }
-
+            int rowsDeleted = statement.executeUpdate();
+            if (rowsDeleted > 0) {
+                System.out.println("Đã xóa danh mục kiểm thử có slug: " + slug);
             }
 
         } catch (Exception e) {
@@ -241,92 +218,85 @@ public class TestDataCleaner {
         //xóa sản phẩm, các biến thể được xóa nhờ ON DELETE CASCADE
         String deleteProductSql = "DELETE FROM products WHERE name = ?";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection conn = getConnection()) {
 
-            try (Connection conn = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"))) {
+            conn.setAutoCommit(false);
 
-                conn.setAutoCommit(false);
+            try {
+                //kiểm tra sản phẩm có tồn tại không
+                boolean productExists;
 
-                try {
-                    //kiểm tra sản phẩm có tồn tại không
-                    boolean productExists;
+                try (PreparedStatement ps = conn.prepareStatement(checkProductSql)) {
 
-                    try (PreparedStatement ps = conn.prepareStatement(checkProductSql)) {
+                    ps.setString(1, productName);
 
-                        ps.setString(1, productName);
-
-                        try (java.sql.ResultSet rs = ps.executeQuery()) {
-                            productExists = rs.next();
-                        }
+                    try (java.sql.ResultSet rs = ps.executeQuery()) {
+                        productExists = rs.next();
                     }
+                }
 
-                    //nếu sản phẩm đã được xóa trước đó
-                    if (!productExists) {
+                //nếu sản phẩm đã được xóa trước đó
+                if (!productExists) {
 
-                        conn.commit();
-
-                        System.out.println("Không tìm thấy sản phẩm cần xóa, "
-                                        + "có thể đã được dọn dẹp trước đó: "
-                                        + productName);
-
-                        return;
-                    }
-
-                    //xóa lịch sử giao dịch kho
-                    try (PreparedStatement ps = conn.prepareStatement(deleteInventoryTransactionsSql)) {
-
-                        ps.setString(1, productName);
-
-                        int deletedInventoryTransactions = ps.executeUpdate();
-
-                        System.out.println("Số giao dịch kho đã xóa: "
-                                        + deletedInventoryTransactions);
-                    }
-
-                    //xóa chi tiết nhập hàng
-                    try (PreparedStatement ps = conn.prepareStatement(deleteImportItemsSql)) {
-
-                        ps.setString(1, productName);
-
-                        int deletedImportItems = ps.executeUpdate();
-
-                        System.out.println("Số chi tiết nhập hàng đã xóa: "
-                                        + deletedImportItems);
-                    }
-
-                    //xóa sản phẩm
-                    try (PreparedStatement ps = conn.prepareStatement(deleteProductSql)) {
-
-                        ps.setString(1, productName);
-
-                        int deletedProducts = ps.executeUpdate();
-
-                        if (deletedProducts == 0) {
-                            throw new SQLException("Không thể xóa sản phẩm kiểm thử: " + productName);
-                        }
-                    }
-
-                    //xác nhận transaction
                     conn.commit();
 
-                    System.out.println(
-                            "Đã xóa sản phẩm kiểm thử: " + productName);
+                    System.out.println("Không tìm thấy sản phẩm cần xóa, "
+                            + "có thể đã được dọn dẹp trước đó: "
+                            + productName);
 
-                } catch (SQLException e) {
-
-                    //hoàn tác nếu có lỗi
-                    try {
-                        conn.rollback();
-                    } catch (SQLException rollbackException) {
-                        e.addSuppressed(rollbackException);
-                    }
-
-                    throw e;
+                    return;
                 }
+
+                //xóa lịch sử giao dịch kho
+                try (PreparedStatement ps = conn.prepareStatement(deleteInventoryTransactionsSql)) {
+
+                    ps.setString(1, productName);
+
+                    int deletedInventoryTransactions = ps.executeUpdate();
+
+                    System.out.println("Số giao dịch kho đã xóa: "
+                            + deletedInventoryTransactions);
+                }
+
+                //xóa chi tiết nhập hàng
+                try (PreparedStatement ps = conn.prepareStatement(deleteImportItemsSql)) {
+
+                    ps.setString(1, productName);
+
+                    int deletedImportItems = ps.executeUpdate();
+
+                    System.out.println("Số chi tiết nhập hàng đã xóa: "
+                            + deletedImportItems);
+                }
+
+                //xóa sản phẩm
+                try (PreparedStatement ps = conn.prepareStatement(deleteProductSql)) {
+
+                    ps.setString(1, productName);
+
+                    int deletedProducts = ps.executeUpdate();
+
+                    if (deletedProducts == 0) {
+                        throw new SQLException("Không thể xóa sản phẩm kiểm thử: " + productName);
+                    }
+                }
+
+                //xác nhận transaction
+                conn.commit();
+
+                System.out.println(
+                        "Đã xóa sản phẩm kiểm thử: " + productName);
+
+            } catch (SQLException e) {
+
+                //hoàn tác nếu có lỗi
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackException) {
+                    e.addSuppressed(rollbackException);
+                }
+
+                throw e;
             }
 
         } catch (ClassNotFoundException | SQLException e) {
@@ -366,79 +336,72 @@ public class TestDataCleaner {
 
         String deleteOrderSql = "DELETE FROM orders WHERE id = ?";
 
-        try {
-            Class.forName(ConfigReader.get("db.driver"));
+        try (Connection connection = getConnection()) {
 
-            try (Connection connection = DriverManager.getConnection(
-                    ConfigReader.get("db.url"),
-                    ConfigReader.get("db.username"),
-                    ConfigReader.get("db.password"))) {
+            connection.setAutoCommit(false);
 
-                connection.setAutoCommit(false);
+            try {
 
-                try {
+                // kiểm tra đơn hàng có tồn tại không
+                boolean orderExists;
 
-                    // kiểm tra đơn hàng có tồn tại không
-                    boolean orderExists;
+                try (PreparedStatement statement = connection.prepareStatement(checkOrderSql)) {
 
-                    try (PreparedStatement statement = connection.prepareStatement(checkOrderSql)) {
+                    statement.setInt(1, id);
 
-                        statement.setInt(1, id);
-
-                        try (java.sql.ResultSet rs = statement.executeQuery()) {
-                            orderExists = rs.next();
-                        }
+                    try (java.sql.ResultSet rs = statement.executeQuery()) {
+                        orderExists = rs.next();
                     }
+                }
 
-                    // đơn hàng đã được dọn dẹp thì không cần xóa lại
-                    if (!orderExists) {
-
-                        connection.commit();
-
-                        System.out.println("Không tìm thấy đơn hàng cần xóa: " + id);
-
-                        return;
-                    }
-
-                    // xóa thông tin thanh toán trước
-                    try (PreparedStatement statement = connection.prepareStatement(deletePaymentSql)) {
-
-                        statement.setInt(1, id);
-
-                        int deletedPayments = statement.executeUpdate();
-
-                        System.out.println("Số bản ghi thanh toán đã xóa: " + deletedPayments);
-                    }
-
-                    // xóa đơn hàng sau khi đã xóa thanh toán
-                    try (PreparedStatement statement = connection.prepareStatement(deleteOrderSql)) {
-
-                        statement.setInt(1, id);
-
-                        int deletedOrders = statement.executeUpdate();
-
-                        if (deletedOrders == 0) {
-                            throw new SQLException(
-                                    "Không thể xóa đơn hàng có ID: " + id);
-                        }
-                    }
+                // đơn hàng đã được dọn dẹp thì không cần xóa lại
+                if (!orderExists) {
 
                     connection.commit();
 
-                    System.out.println(
-                            "Đã xóa đơn hàng kiểm thử có ID: " + id);
+                    System.out.println("Không tìm thấy đơn hàng cần xóa: " + id);
 
-                } catch (SQLException e) {
-
-                    // hoàn tác nếu một trong các thao tác xóa thất bại
-                    try {
-                        connection.rollback();
-                    } catch (SQLException rollbackException) {
-                        e.addSuppressed(rollbackException);
-                    }
-
-                    throw e;
+                    return;
                 }
+
+                // xóa thông tin thanh toán trước
+                try (PreparedStatement statement = connection.prepareStatement(deletePaymentSql)) {
+
+                    statement.setInt(1, id);
+
+                    int deletedPayments = statement.executeUpdate();
+
+                    System.out.println("Số bản ghi thanh toán đã xóa: " + deletedPayments);
+                }
+
+                // xóa đơn hàng sau khi đã xóa thanh toán
+                try (PreparedStatement statement = connection.prepareStatement(deleteOrderSql)) {
+
+                    statement.setInt(1, id);
+
+                    int deletedOrders = statement.executeUpdate();
+
+                    if (deletedOrders == 0) {
+                        throw new SQLException(
+                                "Không thể xóa đơn hàng có ID: " + id);
+                    }
+                }
+
+                connection.commit();
+
+                System.out.println(
+                        "Đã xóa đơn hàng kiểm thử có ID: " + id);
+
+            } catch (SQLException e) {
+
+                // hoàn tác nếu một trong các thao tác xóa thất bại
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    e.addSuppressed(rollbackException);
+                }
+
+                throw e;
             }
 
         } catch (ClassNotFoundException | SQLException e) {
@@ -447,6 +410,5 @@ public class TestDataCleaner {
                     "Không thể xóa đơn hàng kiểm thử có ID: " + id, e);
         }
     }
-
 
 }

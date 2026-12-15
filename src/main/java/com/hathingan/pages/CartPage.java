@@ -1,5 +1,6 @@
 package com.hathingan.pages;
 
+import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -50,6 +51,10 @@ public class CartPage {
        public CartPage(WebDriver driver) {
               this.driver = driver;
               this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+       }
+
+       public void open() {
+              driver.get(ConfigReader.getUrl("cartPath"));
        }
 
        //chờ xem sản phẩm có trong giỏ

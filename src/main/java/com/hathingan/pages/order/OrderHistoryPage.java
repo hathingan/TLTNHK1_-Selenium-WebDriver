@@ -169,4 +169,11 @@ public class OrderHistoryPage {
         }
         return false;
     }
+
+    //chờ chuyển hướng đến trang chi tiết đơn
+    public void waitForRedirectToOrderDetail(String orderId) {
+        WebDriverWait wait = new WebDriverWait(driver, java.time.Duration.ofSeconds(10));
+        wait.until(d -> d.getCurrentUrl().contains("/chi-tiet-don-hang")
+                && d.getCurrentUrl().contains("orderId=" + orderId));
+    }
 }

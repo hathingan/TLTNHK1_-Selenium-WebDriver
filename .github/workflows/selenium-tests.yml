@@ -75,8 +75,8 @@ jobs:
           VNPAY_CARD_HOLDER: ${{ secrets.VNPAY_CARD_HOLDER }}
           VNPAY_CARD_DATE: ${{ secrets.VNPAY_CARD_DATE }}
           VNPAY_OTP: ${{ secrets.VNPAY_OTP }}
-          DB_URL: jdbc:mysql://160.22.161.140:3306/milk_shop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
-          DB_USERNAME: milkuser
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           $timer = [System.Diagnostics.Stopwatch]::StartNew()
