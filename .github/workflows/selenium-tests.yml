@@ -50,8 +50,8 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
           & $mvn -version
 
-      # Kiểm tra website trên VPS có truy cập được không
-      - name: Check website
+      # Kiểm tra website trên có truy cập được không
+      - name: Check website 
         shell: powershell
         run: |
           $url = "$env:BASE_URL/trang-chu"
