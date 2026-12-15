@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   selenium-tests:
-    name: Run Selenium Tests (Self-Hosted Windows)
+    name: Run Selenium Tests
     runs-on: [self-hosted, windows, x64]
 
     env:
@@ -50,8 +50,8 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $mavenBin
           & $mvn -version
 
-      # Kiểm tra website trên có truy cập được không
-      - name: Check VPS website availability
+      # Kiểm tra website trên VPS có truy cập được không
+      - name: Check website
         shell: powershell
         run: |
           $url = "$env:BASE_URL/trang-chu"
@@ -75,8 +75,8 @@ jobs:
           VNPAY_CARD_HOLDER: ${{ secrets.VNPAY_CARD_HOLDER }}
           VNPAY_CARD_DATE: ${{ secrets.VNPAY_CARD_DATE }}
           VNPAY_OTP: ${{ secrets.VNPAY_OTP }}
-          DB_URL: jdbc:mysql://160.22.161.140:3306/milk_shop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
-          DB_USERNAME: milkuser
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           $timer = [System.Diagnostics.Stopwatch]::StartNew()

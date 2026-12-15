@@ -1,5 +1,6 @@
 package com.hathingan.pages.order;
 
+import com.hathingan.utils.ConfigReader;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -245,6 +246,35 @@ public class OrderDetailPage {
         });
     }
 
+    //mở trang chi tiết ứng với id đơn hàng
+    public void openById(String orderId) {
+        driver.get(ConfigReader.getUrl("orderDetailPath") + "?orderId=" + orderId);
+        waitForPage();
+    }
+
+    //lấy id đơn hàng từ trang hiện tại
+    public String getOrderIdFromCurrentUrl() {
+        String currentUrl = driver.getCurrentUrl();
+        if (currentUrl == null || currentUrl.isBlank()) {
+            return null;
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(currentUrl);
+            String query = uri.getRawQuery();
+            if (query == null || query.isBlank()) {
+                return null;
+            }
+            for (String param : query.split("&")) {
+                String[] parts = param.split("=", 2);
+                if (parts.length == 2 && "orderId".equals(parts[0])) {
+                    return java.net.URLDecoder.decode(parts[1], java.nio.charset.StandardCharsets.UTF_8);
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Không thể đọc orderId từ URL hiện tại: " + currentUrl);
+        }
+        return null;
+    }
 
 
 }

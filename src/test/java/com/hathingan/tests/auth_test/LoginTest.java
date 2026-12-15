@@ -14,6 +14,7 @@ public class LoginTest extends BaseTest {
     public void initPage (){
         loginPage = new LoginPage(driver);
     }
+    //TC_LOGIN_01 (hiển thị trang login)
     @Test
     private void showLoginPage() {
         HomePage homePage = new HomePage(driver);
@@ -22,7 +23,8 @@ public class LoginTest extends BaseTest {
     }
 
 
-    //TC_LOGIN_01(Email + password hợp lệ)
+    //TC_LOGIN_02
+    //(Email + password hợp lệ)
     @Test
     public void testLoginSuccessfully(){
         showLoginPage();
@@ -35,7 +37,7 @@ public class LoginTest extends BaseTest {
 
     }
 
-    //TC_LOGIN_02(Email sai + password đúng)
+    //TC_LOGIN_03(Email sai + password đúng)
     @Test
     public void testEmailInvalid(){
         showLoginPage();
@@ -48,7 +50,7 @@ public class LoginTest extends BaseTest {
         );
 
     }
-    //TC_LOGIN_03(Email đúng + password sai)
+    //TC_LOGIN_04(Email đúng + password sai)
     @Test
     public void testPasswordInvalid(){
         showLoginPage();
@@ -62,7 +64,7 @@ public class LoginTest extends BaseTest {
 
     }
 
-    //TC_LOGIN_04(Email rỗng)
+    //TC_LOGIN_05(Email rỗng)
     @Test
     public void UserEmpty(){
         showLoginPage();
@@ -76,7 +78,7 @@ public class LoginTest extends BaseTest {
     }
 
 
-    //TC_LOGIN_05(Password rỗng)
+    //TC_LOGIN_06(Password rỗng)
     @Test
     public void testPasswordEmty(){
         showLoginPage();
@@ -89,7 +91,7 @@ public class LoginTest extends BaseTest {
         );
     }
 
-    //TC_LOGIN_06
+    //TC_LOGIN_07(user name và password đều trống)
     @Test
     public void testUsernameAndPasswordEmpty(){
         showLoginPage();
@@ -98,8 +100,7 @@ public class LoginTest extends BaseTest {
         loginPage.clickLogin();
         Assert.assertEquals(
                 loginPage.getLoginMessage(),
-                "Vui lòng nhập đầy đủ thông tin!"
-        );
+                "Vui lòng nhập đầy đủ thông tin!");
     }
 
 }

@@ -17,10 +17,7 @@ public final class ConfigReader {
         // Khong cho phep tao object ConfigReader
     }
 
-    /**
-     * Doc config.properties mot lan.
-     * File nam trong src/test/resources.
-     */
+    //đọc file
     public static synchronized void loadConfig() {
 
         if (loaded) {
@@ -32,7 +29,7 @@ public final class ConfigReader {
                              .getResourceAsStream("config.properties")) {
 
             // Cho phep dung bien moi truong khi chay CI
-            // ma khong bat buoc phai co file config.properties.
+            // ma khong bat buoc phai co file config.properties
             if (input != null) {
                 try (InputStreamReader reader =
                              new InputStreamReader(
@@ -53,14 +50,7 @@ public final class ConfigReader {
         }
     }
 
-    /**
-     * Lay gia tri cau hinh theo key.
-     *
-     * Uu tien:
-     * 1. Java system property (-Dkey=value)
-     * 2. Bien moi truong
-     * 3. config.properties
-     */
+   //lấy cấu hình theo key
     public static String get(String key) {
         String value = PROPERTIES.getProperty(key);
 
@@ -75,9 +65,6 @@ public final class ConfigReader {
         return value.trim();
     }
 
-    /**
-     * Lay gia tri mac dinh neu key khong ton tai.
-     */
     public static String getOrDefault(
             String key,
             String defaultValue
@@ -98,9 +85,6 @@ public final class ConfigReader {
         return isBlank(value) ? defaultValue : value.trim();
     }
 
-    /**
-     * Lay cau hinh dang so nguyen.
-     */
     public static int getInt(String key) {
 
         String value = get(key);
@@ -116,13 +100,7 @@ public final class ConfigReader {
         }
     }
 
-    /**
-     * Ghep URL goc voi duong dan trang.
-     *
-     * Vi du:
-     * getUrl("cartPath")
-     * -> http://localhost:8080/project/gio-hang
-     */
+    //ghép url gốc với đườn dẫn các trang
     public static String getUrl(String pathKey) {
 
         String baseUrl = get("baseUrl");
@@ -134,13 +112,8 @@ public final class ConfigReader {
         return baseUrl + "/" + path;
     }
 
-    /**
-     * Chuyen key thanh ten bien moi truong.
-     *
-     * test.username -> TEST_USERNAME
-     * vnpay.card.number -> VNPAY_CARD_NUMBER
-     * baseUrl -> BASE_URL
-     */
+
+     //Chuyen key thành tên biến môi trường
     private static String toEnvironmentKey(String key) {
 
         return key

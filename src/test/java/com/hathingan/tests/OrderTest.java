@@ -1,4 +1,3 @@
-
 package com.hathingan.tests;
 
 import com.hathingan.base.BaseTest;
@@ -16,7 +15,6 @@ import com.hathingan.pages.product.ProductPage;
 import com.hathingan.utils.ConfigReader;
 import com.hathingan.utils.TestDataCleaner;
 
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -68,6 +66,7 @@ public class OrderTest extends BaseTest {
 
         // Mỗi test case quản lý danh sách ID đơn hàng riêng
         orderIdsToClean = new LinkedHashSet<>();
+        driver.manage().deleteAllCookies();
     }
 
 
@@ -93,67 +92,11 @@ public class OrderTest extends BaseTest {
     }
 
 
-    // lấy ID đơn hàng từ URL hiện tại của ứng dụng
-    private void registerCurrentOrderId() {
-
-        String currentUrl = driver.getCurrentUrl();
-
-        if (currentUrl == null || currentUrl.isBlank()) {
-            return;
-        }
-
-        try {
-            java.net.URI uri = java.net.URI.create(currentUrl);
-            String query = uri.getRawQuery();
-
-            if (query == null || query.isBlank()) {
-                return;
-            }
-
-            for (String param : query.split("&")) {
-
-                String[] parts = param.split("=", 2);
-
-                if (parts.length == 2
-                        && "orderId".equals(parts[0])) {
-
-                    String orderId =
-                            java.net.URLDecoder.decode(
-                                    parts[1],
-                                    java.nio.charset.StandardCharsets.UTF_8
-                            );
-
-                    registerOrderId(orderId);
-                    return;
-                }
-            }
-
-        } catch (IllegalArgumentException e) {
-
-            System.out.println(
-                    "[CLEANUP] Không thể đọc orderId từ URL hiện tại: "
-                            + currentUrl
-            );
-        }
-    }
-
-
-    // Ghi nhận ID đơn hàng sau khi mở trang chi tiết
-    private void registerCurrentOrderIdFromDetail() {
-
-        registerCurrentOrderId();
-    }
-
-
-    public void openCart() {
-        driver.get(ConfigReader.getUrl("cartPath"));
-    }
 
 
     // TC_ORDER_01 (Tạo đơn hàng với phương thức thanh toán COD)
     @Test(priority = 2)
     public void testOrderWithCOD() {
-
         login();
 
         //chuẩn bị sản phẩm
@@ -164,7 +107,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -190,7 +133,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -199,8 +142,7 @@ public class OrderTest extends BaseTest {
         Assert.assertTrue(
                 checkoutPage.isVNPAYPage()
                         || checkoutPage.isVNPAYRedirect(),
-                "Không chuyển đến trang thanh toán của VNPAY"
-        );
+                "Không chuyển đến trang thanh toán của VNPAY");
 
     }
 
@@ -218,7 +160,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -227,8 +169,7 @@ public class OrderTest extends BaseTest {
         Assert.assertTrue(
                 checkoutPage.isVNPAYPage()
                         || checkoutPage.isVNPAYRedirect(),
-                "Không chuyển đến trang thanh toán của VNPAY"
-        );
+                "Không chuyển đến trang thanh toán của VNPAY");
 
         vnPage.selectDomesticBankMethod();
         vnPage.selectNCB();
@@ -253,7 +194,7 @@ public class OrderTest extends BaseTest {
         orderDetail.waitForPage();
 
         // Ghi nhận ID nếu URL chi tiết có tham số orderId
-        registerCurrentOrderIdFromDetail();
+        registerOrderId(orderDetail.getOrderIdFromCurrentUrl());
 
         orderDetail.getPaymentStatus();
 
@@ -276,8 +217,7 @@ public class OrderTest extends BaseTest {
 
         System.out.println(
                 "URL sau khi đăng nhập hoàn tất: "
-                        + driver.getCurrentUrl()
-        );
+                        + driver.getCurrentUrl());
 
         // Chuẩn bị sản phẩm
         productPage.openProductList();
@@ -287,7 +227,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -323,7 +263,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -342,8 +282,7 @@ public class OrderTest extends BaseTest {
 
         Assert.assertTrue(
                 actualMessage.contains("Số điện thoại không hợp lệ"),
-                "Thông báo lỗi không đúng. Thực tế: " + actualMessage
-        );
+                "Thông báo lỗi không đúng. Thực tế: " + actualMessage);
 
         Assert.assertTrue(
                 addressPage.isAddressModalDisplayed(),
@@ -363,7 +302,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         Assert.assertTrue(driver.getCurrentUrl().toLowerCase().contains("/login"),
@@ -379,7 +318,7 @@ public class OrderTest extends BaseTest {
     public void testCheckoutWithEmptyCart() {
 
         login();
-        openCart();
+        cartPage.open();
 
         Assert.assertTrue(cartPage.isCartEmpty(),
                 "Giỏ hàng phải trống");
@@ -406,7 +345,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -421,96 +360,77 @@ public class OrderTest extends BaseTest {
 
         Assert.assertFalse(
                 expectedNames.isEmpty(),
-                "Giỏ hàng phải có ít nhất một sản phẩm."
-        );
+                "Giỏ hàng phải có ít nhất một sản phẩm");
 
         Assert.assertEquals(
                 expectedNames.size(),
                 expectedQuantities.size(),
-                "Số lượng thông tin sản phẩm và số lượng hàng không khớp"
-        );
+                "Số lượng thông tin sản phẩm và số lượng hàng không khớp");
 
         Assert.assertEquals(
                 expectedNames.size(),
                 expectedSubtotals.size(),
-                "Số sản phẩm và danh sách thành tiền không khớp"
-        );
+                "Số sản phẩm và danh sách thành tiền không khớp");
 
         Assert.assertFalse(
                 expectedAddress.isBlank(),
-                "Địa chỉ giao hàng phải có dữ liệu"
-        );
+                "Địa chỉ giao hàng phải có dữ liệu");
 
         checkoutPage.orderWithCOD();
 
         Assert.assertTrue(
                 checkoutPage.isOrderSuccessPage(),
-                "Không chuyển đến trang đặt hàng thành công"
-        );
+                "Không chuyển đến trang đặt hàng thành công");
 
         String orderId = checkoutPage.getOrderIdFromCurrentUrl();
 
         registerOrderId(orderId);
 
         // Mở trang chi tiết
-        String detailUrl = ConfigReader.getUrl("orderDetailPath")
-                + "?orderId=" + orderId;
-
-        driver.get(detailUrl);
-
-        OrderDetailPage orderDetailPage = new OrderDetailPage(driver);
-        orderDetailPage.waitForPage();
+        orderDetail.openById(orderId);
 
         Assert.assertEquals(
-                orderDetailPage.getProductNames(),
+                orderDetail.getProductNames(),
                 expectedNames,
-                "Tên sản phẩm trong chi tiết đơn hàng không khớp."
-        );
+                "Tên sản phẩm trong chi tiết đơn hàng không khớp.");
 
         Assert.assertEquals(
-                orderDetailPage.getProductQuantities(),
+                orderDetail.getProductQuantities(),
                 expectedQuantities,
-                "Số lượng sản phẩm trong chi tiết đơn hàng không khớp."
-        );
+                "Số lượng sản phẩm trong chi tiết đơn hàng không khớp.");
 
         Assert.assertEquals(
                 checkoutPage.normalizeMoneyList(
-                        orderDetailPage.getProductSubtotals()
+                        orderDetail.getProductSubtotals()
                 ),
                 checkoutPage.normalizeMoneyList(expectedSubtotals),
-                "Thành tiền từng sản phẩm không khớp"
-        );
+                "Thành tiền từng sản phẩm không khớp");
 
         Assert.assertEquals(
                 checkoutPage.normalizeText(
-                        orderDetailPage.getShippingAddress()
+                        orderDetail.getShippingAddress()
                 ),
                 checkoutPage.normalizeText(expectedAddress),
-                "Địa chỉ nhận hàng trong chi tiết đơn không khớp"
-        );
+                "Địa chỉ nhận hàng trong chi tiết đơn không khớp");
 
         Assert.assertTrue(
-                orderDetailPage.getPaymentMethod().contains("COD"),
-                "Phương thức thanh toán phải là COD"
-        );
+                orderDetail.getPaymentMethod().contains("COD"),
+                "Phương thức thanh toán phải là COD");
 
         Assert.assertFalse(
-                orderDetailPage.getOrderStatus().isBlank(),
-                "Trang chi tiết phải hiển thị trạng thái đơn hàng"
-        );
+                orderDetail.getOrderStatus().isBlank(),
+                "Trang chi tiết phải hiển thị trạng thái đơn hàng");
 
         Assert.assertFalse(
-                orderDetailPage.isPaymentStatusDisplayed(),
-                "Trang hiện tại không hiển thị trạng thái thanh toán cho COD"
-        );
+                orderDetail.isPaymentStatusDisplayed(),
+                "Trang hiện tại không hiển thị trạng thái thanh toán cho COD");
 
         Assert.assertEquals(
                 checkoutPage.normalizeMoney(
-                        orderDetailPage.getFinalAmount()
+                        orderDetail.getFinalAmount()
                 ),
                 checkoutPage.normalizeMoney(expectedTotal),
-                "Tổng tiền trong chi tiết đơn hàng không khớp"
-        );
+                "Tổng tiền trong chi tiết đơn hàng không khớp");
     }
 
 
@@ -527,7 +447,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -536,8 +456,7 @@ public class OrderTest extends BaseTest {
         Assert.assertTrue(
                 checkoutPage.isVNPAYPage()
                         || checkoutPage.isVNPAYRedirect(),
-                "Không chuyển đến trang thanh toán của VNPAY"
-        );
+                "Không chuyển đến trang thanh toán của VNPAY");
 
         vnPage.selectDomesticBankMethod();
         vnPage.selectNCB();
@@ -558,36 +477,31 @@ public class OrderTest extends BaseTest {
         Assert.assertEquals(
                 paymentFailurePage.getFailureTitle(),
                 "Thanh toán chưa thành công",
-                "Tiêu đề trang thanh toán thất bại không đúng"
-        );
+                "Tiêu đề trang thanh toán thất bại không đúng");
 
         Assert.assertFalse(
                 paymentFailurePage.getFailureMessage().isBlank(),
-                "Trang phải hiển thị thông báo lý do giao dịch thất bại"
-        );
+                "Trang phải hiển thị thông báo lý do giao dịch thất bại");
 
         Assert.assertTrue(
                 paymentFailurePage.isOrderInfoDisplayed(),
-                "Trang thất bại phải hiển thị thông tin đơn hàng"
-        );
+                "Trang thất bại phải hiển thị thông tin đơn hàng");
 
         paymentFailurePage.clickViewOrderDetail();
 
         orderDetail.waitForPage();
 
         // Ghi nhận ID nếu URL trang chi tiết chứa orderId
-        registerCurrentOrderIdFromDetail();
+        registerOrderId(orderDetail.getOrderIdFromCurrentUrl());
 
         Assert.assertTrue(
                 orderDetail.getPaymentMethod().contains("VNPay"),
-                "Phương thức thanh toán của đơn hàng phải là VNPay"
-        );
+                "Phương thức thanh toán của đơn hàng phải là VNPay");
 
         Assert.assertEquals(
                 orderDetail.getPaymentStatus(),
                 "Thất bại",
-                "Trạng thái thanh toán phải là Thất bại sau khi hủy giao dịch"
-        );
+                "Trạng thái thanh toán phải là Thất bại sau khi hủy giao dịch");
     }
 
 
@@ -606,7 +520,7 @@ public class OrderTest extends BaseTest {
         detailPage.clickAddToCart();
 
         // Mở trang thanh toán
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -617,28 +531,20 @@ public class OrderTest extends BaseTest {
         registerOrderId(orderId);
 
         // Mở trang chi tiết đơn vừa tạo
-        driver.get(
-                ConfigReader.getUrl("orderDetailPath")
-                        + "?orderId=" + orderId
-        );
-
-        orderDetail.waitForPage();
+        orderDetail.openById(orderId);
 
         Assert.assertTrue(
                 orderDetail.getPaymentMethod().contains("COD"),
-                "Đơn hàng phải sử dụng phương thức thanh toán COD"
-        );
+                "Đơn hàng phải sử dụng phương thức thanh toán COD");
 
         Assert.assertEquals(
                 orderDetail.getOrderStatus(),
                 "Chờ xử lý",
-                "Đơn hàng mới tạo phải ở trạng thái chờ xử lý"
-        );
+                "Đơn hàng mới tạo phải ở trạng thái chờ xử lý");
 
         Assert.assertTrue(
                 orderDetail.isCancelButtonDisplayed(),
-                "Nút Hủy đơn hàng phải hiển thị khi đơn đang chờ xử lý"
-        );
+                "Nút Hủy đơn hàng phải hiển thị khi đơn đang chờ xử lý");
 
         orderDetail.clickCancelOrderButton();
         orderDetail.acceptCancelOrderAlert();
@@ -648,13 +554,11 @@ public class OrderTest extends BaseTest {
         Assert.assertEquals(
                 orderDetail.getOrderStatus(),
                 "Đã hủy",
-                "Đơn hàng COD phải chuyển sang trạng thái đã hủy"
-        );
+                "Đơn hàng COD phải chuyển sang trạng thái đã hủy");
 
         Assert.assertFalse(
                 orderDetail.isCancelButtonDisplayed(),
-                "Nút Hủy đơn hàng không nên xuất hiện sau khi hủy thành công"
-        );
+                "Nút Hủy đơn hàng không nên xuất hiện sau khi hủy thành công");
     }
 
 
@@ -673,7 +577,7 @@ public class OrderTest extends BaseTest {
         detailPage.clickAddToCart();
 
         // Mở trang thanh toán và chọn VNPay
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -682,8 +586,7 @@ public class OrderTest extends BaseTest {
         Assert.assertTrue(
                 checkoutPage.isVNPAYPage()
                         || checkoutPage.isVNPAYRedirect(),
-                "Không chuyển đến trang thanh toán VNPay"
-        );
+                "Không chuyển đến trang thanh toán VNPay");
 
         // Thực hiện các bước thanh toán trên VNPay
         vnPage.selectDomesticBankMethod();
@@ -705,23 +608,20 @@ public class OrderTest extends BaseTest {
         orderDetail.waitForPage();
 
         // Ghi nhận ID nếu URL trang chi tiết chứa orderId
-        registerCurrentOrderIdFromDetail();
+        registerOrderId(orderDetail.getOrderIdFromCurrentUrl());
 
         Assert.assertTrue(
                 orderDetail.getPaymentMethod().contains("VNPay"),
-                "Đơn hàng phải sử dụng phương thức thanh toán VNPay"
-        );
+                "Đơn hàng phải sử dụng phương thức thanh toán VNPay");
 
         Assert.assertEquals(
                 orderDetail.getOrderStatus(),
                 "Chờ xử lý",
-                "Đơn hàng phải ở trạng thái chờ xử lý để thực hiện hủy"
-        );
+                "Đơn hàng phải ở trạng thái chờ xử lý để thực hiện hủy");
 
         Assert.assertTrue(
                 orderDetail.isCancelButtonDisplayed(),
-                "Nút hủy đơn hàng phải hiển thị"
-        );
+                "Nút hủy đơn hàng phải hiển thị");
 
         orderDetail.clickCancelOrderButton();
         orderDetail.acceptCancelOrderAlert();
@@ -731,13 +631,11 @@ public class OrderTest extends BaseTest {
         Assert.assertEquals(
                 orderDetail.getOrderStatus(),
                 "Đã hủy",
-                "Đơn hàng VNPay phải chuyển sang trạng thái đã hủy"
-        );
+                "Đơn hàng VNPay phải chuyển sang trạng thái đã hủy");
 
         Assert.assertFalse(
                 orderDetail.isCancelButtonDisplayed(),
-                "Nút Hủy đơn hàng không nên hiển thị sau khi hủy thành công"
-        );
+                "Nút Hủy đơn hàng không nên hiển thị sau khi hủy thành công");
     }
 
 
@@ -755,7 +653,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -764,46 +662,40 @@ public class OrderTest extends BaseTest {
 
         registerOrderId(orderId);
 
-        driver.get(ConfigReader.getUrl("orderDetailPath")
-                        + "?orderId=" + orderId);
-
-        orderDetail.waitForPage();
+        orderDetail.openById(orderId);
 
         String expectedOrderCode = orderDetail.getOrderCode();
         String expectedTotal = orderDetail.getFinalAmount();
 
         Assert.assertTrue(
                 orderDetail.getPaymentMethod().contains("COD"),
-                "Đơn vừa tạo phải sử dụng phương thức COD."
-        );
+                "Đơn vừa tạo phải sử dụng phương thức COD.");
 
-        OrderHistoryPage historyPage = new OrderHistoryPage(driver);
-
-        historyPage.open();
-        historyPage.waitForOrderCode(expectedOrderCode);
+        orderHistoryPage.open();
+        orderHistoryPage.waitForOrderCode(expectedOrderCode);
 
         Assert.assertTrue(
-                historyPage.hasOrder(expectedOrderCode),
+                orderHistoryPage.hasOrder(expectedOrderCode),
                 "Đơn vừa tạo không xuất hiện trong lịch sử");
 
         Assert.assertEquals(
-                historyPage.getOrderCode(expectedOrderCode),
+                orderHistoryPage.getOrderCode(expectedOrderCode),
                 expectedOrderCode,
                 "Mã đơn trong lịch sử không khớp");
 
         Assert.assertFalse(
-                historyPage.getOrderStatus(expectedOrderCode).isBlank(),
+                orderHistoryPage.getOrderStatus(expectedOrderCode).isBlank(),
                 "Lịch sử phải hiển thị trạng thái đơn hàng");
 
         Assert.assertEquals(
-                checkoutPage.normalizeMoney(historyPage.getOrderTotal(expectedOrderCode)),
+                checkoutPage.normalizeMoney(orderHistoryPage.getOrderTotal(expectedOrderCode)),
                 checkoutPage.normalizeMoney(expectedTotal),
                 "Tổng tiền trong lịch sử không khớp với chi tiết đơn");
 
-        Assert.assertFalse(historyPage.getOrderDate(expectedOrderCode).isBlank(),
+        Assert.assertFalse(orderHistoryPage.getOrderDate(expectedOrderCode).isBlank(),
                 "Lịch sử phải hiển thị ngày tạo đơn");
 
-        Assert.assertTrue(historyPage.getDetailHref(expectedOrderCode)
+        Assert.assertTrue(orderHistoryPage.getDetailHref(expectedOrderCode)
                         .contains("orderId=" + orderId),
                 "Liên kết Chi tiết đang trỏ tới sai đơn hàng");
     }
@@ -823,7 +715,7 @@ public class OrderTest extends BaseTest {
         detailPage.waitForProductName();
         detailPage.clickAddToCart();
 
-        openCart();
+        cartPage.open();
         cartPage.clickCheckout();
 
         checkoutPage.waitForCheckoutPage();
@@ -832,11 +724,7 @@ public class OrderTest extends BaseTest {
 
         registerOrderId(orderId);
 
-        driver.get(
-                ConfigReader.getUrl("orderDetailPath")
-                        + "?orderId=" + orderId);
-
-        orderDetail.waitForPage();
+        orderDetail.openById(orderId);
 
         String expectedOrderCode = orderDetail.getOrderCode();
         String expectedStatus = orderDetail.getOrderStatus();
@@ -869,11 +757,7 @@ public class OrderTest extends BaseTest {
                 "Liên kết chi tiết không trỏ đến đơn hàng đã chọn");
 
         orderHistoryPage.clickOrderDetails(expectedOrderCode);
-
-        WebDriverWait wait = new WebDriverWait(driver, java.time.Duration.ofSeconds(10));
-
-        wait.until(d -> d.getCurrentUrl().contains("/chi-tiet-don-hang")
-                        && d.getCurrentUrl().contains("orderId=" + orderId));
+        orderHistoryPage.waitForRedirectToOrderDetail(orderId);
 
         orderDetail.waitForPage();
 
