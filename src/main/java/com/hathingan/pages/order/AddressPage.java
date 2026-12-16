@@ -36,25 +36,19 @@ public class AddressPage {
 
     // chờ modal tạo địa chỉ xuất hiện
     public void waitForAddressModal() {
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(addressModal)
-        );
+        wait.until(ExpectedConditions.visibilityOfElementLocated(addressModal));
     }
 
     // nhập tên
     public void enterName(String fullName) {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(fullNameInput)
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(fullNameInput));
         element.clear();
         element.sendKeys(fullName);
     }
 
     // nhập số điện thoại
     public void enterPhone(String phone) {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(phoneInput)
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(phoneInput));
         element.clear();
         element.sendKeys(phone);
     }
@@ -63,14 +57,8 @@ public class AddressPage {
     public void selectFirstAvailableLocation() {
 
         // chờ dữ liệu tỉnh/thành được tải từ API
-        wait.until(driver ->
-                driver.findElements(
-                        By.cssSelector("#provinceSelect option")
-                ).size() > 1
-        );
-
-        new Select(driver.findElement(provinceSelect))
-                .selectByIndex(1);
+        wait.until(driver -> driver.findElements(By.cssSelector("#provinceSelect option")).size() > 1);
+        new Select(driver.findElement(provinceSelect)).selectByIndex(1);
 
         // chờ danh sách quận/huyện được tải
         wait.until(driver -> {
@@ -97,29 +85,20 @@ public class AddressPage {
 
     // nhập số nhà, tên đường
     public void enterStreetAddress(String street) {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(streetInput)
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(streetInput));
         element.clear();
         element.sendKeys(street);
     }
 
     // nhấn xác nhận địa chỉ
     public void submitAddress() {
-        wait.until(
-                ExpectedConditions.elementToBeClickable(submitAddressButton)
-        ).click();
+        wait.until(ExpectedConditions.elementToBeClickable(submitAddressButton)).click();
     }
 
     // chờ thông báo số điện thoại không hợp lệ
     public String waitForPhoneError() {
-        WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(phoneError)
-        );
-
-        wait.until(driver ->
-                !element.getText().trim().isEmpty()
-        );
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(phoneError));
+        wait.until(driver -> !element.getText().trim().isEmpty());
 
         return element.getText().trim();
     }

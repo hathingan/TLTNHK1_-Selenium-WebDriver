@@ -43,7 +43,7 @@ public class OrderTest extends BaseTest {
 
     private TestDataCleaner testDataCleaner;
 
-    // Lưu ID của những đơn hàng do test case hiện tại tạo ra
+    // lưu ID của những đơn hàng do test case hiện tại tạo ra
     private Set<String> orderIdsToClean;
 
 
@@ -64,7 +64,7 @@ public class OrderTest extends BaseTest {
 
         testDataCleaner = new TestDataCleaner();
 
-        // Mỗi test case quản lý danh sách ID đơn hàng riêng
+        // mỗi test case sẽ quản lý danh sách id đơn hàng riêng
         orderIdsToClean = new LinkedHashSet<>();
         driver.manage().deleteAllCookies();
     }
@@ -807,7 +807,7 @@ public class OrderTest extends BaseTest {
     }
 
 
-    // Dọn dẹp các đơn hàng do test case hiện tại tạo ra
+    // dọn dẹp các đơn hàng do test case hiện tại tạo ra
     @AfterMethod(alwaysRun = true)
     public void cleanUpOrderTestData() {
 
@@ -815,7 +815,7 @@ public class OrderTest extends BaseTest {
             return;
         }
         RuntimeException cleanupError = null;
-        //xóa đơn hàng theo ID
+        //xóa đơn hàng theo id
         for (String orderId : orderIdsToClean) {
 
             try {
@@ -835,7 +835,7 @@ public class OrderTest extends BaseTest {
         }
         orderIdsToClean.clear();
 
-        // Báo lỗi nếu có đơn hàng không được dọn dẹp
+        // báo lỗi nếu có đơn hàng không được dọn
         if (cleanupError != null) {
             throw cleanupError;
         }
