@@ -33,7 +33,7 @@ public class BaseTest {
         String baseUrl = ConfigReader.get("baseUrl");
         String homeUrl = ConfigReader.getUrl("homePath");
 
-        //kiểm tra xem code có đang chạy trên GitHub Actions hoặc môi trường Linux CI không
+        //kiểm tra xem code có đang chạy trên GitHub Actions không
         boolean isGitHubActions = "true".equalsIgnoreCase(System.getenv("GITHUB_ACTIONS"))
                 || "true".equalsIgnoreCase(System.getenv("CI"))
                 || System.getProperty("os.name").toLowerCase().contains("linux");

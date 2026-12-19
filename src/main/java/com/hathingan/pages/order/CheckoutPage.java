@@ -22,11 +22,9 @@ public class CheckoutPage {
     private By standardDelivery = By.cssSelector("label.ck-ship-option:has(input[value='standard'])");
     //phương thức thanh toán
     private By codPayment = By.xpath(
-            "//label[contains(@class,'ck-pay-tab')][.//input[@name='paymentMethod' and @value='cod']]"
-    );
+            "//label[contains(@class,'ck-pay-tab')][.//input[@name='paymentMethod' and @value='cod']]");
     private By vnpayPayment = By.xpath(
-            "//label[contains(@class,'ck-pay-tab')][.//input[@name='paymentMethod' and @value='vnpay']]"
-    );
+            "//label[contains(@class,'ck-pay-tab')][.//input[@name='paymentMethod' and @value='vnpay']]");
     //điều kiện mua hàng
     private By acceptTerms = By.cssSelector("input[name='acceptTerms']");
     //nút đặt hàng
@@ -177,16 +175,14 @@ public class CheckoutPage {
 
     // lấy địa chỉ giao hàng đang hiển thị
     public String getSummaryAddress() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(sumAddress)
-        ).getText().trim();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(sumAddress))
+                .getText().trim();
     }
 
     // lấy tổng tiền đơn hàng
     public String getSummaryTotal() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(sumTotal)
-        ).getText().trim();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(sumTotal))
+                .getText().trim();
     }
 
 

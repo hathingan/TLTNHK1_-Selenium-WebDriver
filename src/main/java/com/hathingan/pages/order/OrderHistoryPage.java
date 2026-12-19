@@ -39,9 +39,7 @@ public class OrderHistoryPage {
 
     // chờ trang lịch sử hiển thị
     public void waitForPage() {
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(historyHeader)
-        );
+        wait.until(ExpectedConditions.visibilityOfElementLocated(historyHeader));
     }
 
     // tìm mã đơn hàng
@@ -55,9 +53,7 @@ public class OrderHistoryPage {
 
     // chờ đơn hàng xuất hiện trong bảng
     public void waitForOrderCode(String orderCode) {
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        rowByOrderCode(orderCode)
+        wait.until(ExpectedConditions.visibilityOfElementLocated(rowByOrderCode(orderCode)
                 )
         );
     }
@@ -75,8 +71,7 @@ public class OrderHistoryPage {
 
     // lấy mã đơn trong cột thứ nhất
     public String getOrderCode(String orderCode) {
-        WebElement row = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
                         rowByOrderCode(orderCode)
                 )
         );
@@ -87,8 +82,7 @@ public class OrderHistoryPage {
 
     // lấy trạng thái đơn trong cột thứ hai
     public String getOrderStatus(String orderCode) {
-        WebElement row = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
                         rowByOrderCode(orderCode)
                 )
         );
@@ -99,8 +93,7 @@ public class OrderHistoryPage {
 
     // lấy tổng tiền trong cột thứ ba
     public String getOrderTotal(String orderCode) {
-        WebElement row = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
                         rowByOrderCode(orderCode)
                 )
         );
@@ -111,8 +104,7 @@ public class OrderHistoryPage {
 
     // Lấy ngày tạo trong cột thứ tư
     public String getOrderDate(String orderCode) {
-        WebElement row = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
                         rowByOrderCode(orderCode)
                 )
         );
@@ -121,10 +113,9 @@ public class OrderHistoryPage {
                 .getText().trim();
     }
 
-    // lấy đường dẫn Chi tiết của đúng đơn
+    // lấy đường dẫn chi tiết của đúng đơn
     public String getDetailHref(String orderCode) {
-        WebElement row = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
                         rowByOrderCode(orderCode)
                 )
         );
@@ -135,8 +126,7 @@ public class OrderHistoryPage {
 
     // nhấn Chi tiết của đúng đơn
     public void clickOrderDetails(String orderCode) {
-        WebElement row = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
+        WebElement row = wait.until(ExpectedConditions.visibilityOfElementLocated(
                         rowByOrderCode(orderCode)
                 )
         );
@@ -151,8 +141,7 @@ public class OrderHistoryPage {
 
     // kiểm tra thông báo lịch sử rỗng
     public boolean isEmptyMessageDisplayed() {
-        for (WebElement element :
-                driver.findElements(emptyMessage)) {
+        for (WebElement element : driver.findElements(emptyMessage)) {
             if (element.isDisplayed()) {
                 return true;
             }

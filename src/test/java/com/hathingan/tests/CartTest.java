@@ -21,6 +21,7 @@ public class CartTest extends BaseTest {
         cartPage = new CartPage(driver);
         detailPage = new ProductDetailPage(driver);
         productPage = new ProductPage(driver);
+        driver.manage().deleteAllCookies();
 
     }
     //mỏ trang giỏ hàng

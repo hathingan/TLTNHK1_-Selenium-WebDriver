@@ -5,6 +5,7 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,26 +17,26 @@ public class OrderDetailPage {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    // Trạng thái thanh toán trên trang chi tiết đơn
+    // trạng thái thanh toán trên trang chi tiết đơn
     private final By paymentCompleted = By.xpath("//*[normalize-space()='Đã thanh toán']");
     private By pageTitle = By.xpath("//div[contains(@class,'card-header')]"
                     + "//span[normalize-space()='Chi tiết đơn hàng']");
 
-    // Trạng thái đơn hàng
+    // trạng thái đơn hàng
     private By orderStatus = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Trạng thái']]"
                     + "//div[contains(@class,'value')]");
 
-    // Phương thức thanh toán
+    // phương thức thanh toán
     private By paymentMethod = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Phương thức thanh toán']]"
                     + "//div[contains(@class,'value')]");
 
-    // Mục trạng thái thanh toán
+    // mục trạng thái thanh toán
     private By paymentStatusItem = By.xpath(
             "//div[contains(@class,'summary-item')]"
                     + "[.//div[contains(@class,'label') "
@@ -46,7 +47,7 @@ public class OrderDetailPage {
                     + "[.//div[contains(@class,'label') "
                     + "and normalize-space()='Trạng thái thanh toán']]"
                     + "//div[contains(@class,'value')]");
-    // Địa chỉ nhận hàng
+    // địa chỉ nhận hàng
     private By shippingAddress = By.xpath(
             "//section[contains(@class,'customer-box')]"
                     + "//div[strong[normalize-space()='Địa chỉ:']]");
@@ -59,16 +60,16 @@ public class OrderDetailPage {
 
     private By cancelOrderButton = By.id("cancelOrderBtn");
 
-    // Tên sản phẩm trong bảng chi tiết
+    // tên sản phẩm trong bảng chi tiết
     private By productNames = By.cssSelector(".items-box .product-name");
 
-    // Số lượng: cột thứ 3 trong bảng sản phẩm
+    // số lượng: cột thứ 3 trong bảng sản phẩm
     private By productQuantities = By.cssSelector(".items-box tbody tr td:nth-child(3)");
 
-    // Thành tiền từng sản phẩm: cột thứ 4
+    // thành tiền từng sản phẩm: cột thứ 4
     private By productSubtotals = By.cssSelector(".items-box tbody tr td:nth-child(4)");
 
-    // Thành tiền cuối cùng của đơn hàng
+    // thành tiền cuối cùng của đơn hàng
     private By finalAmount = By.cssSelector(".total-box .final strong");
 
 
@@ -80,23 +81,18 @@ public class OrderDetailPage {
         );
     }
 
-    // Chờ trang chi tiết đơn hàng hiển thị
+    // chờ trang chi tiết đơn hàng hiển thị
     public void waitForPage() {
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(pageTitle)
-        );
+        wait.until(ExpectedConditions.visibilityOfElementLocated(pageTitle));
 
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(finalAmount)
-        );
+        wait.until(ExpectedConditions.visibilityOfElementLocated(finalAmount));
     }
 
     public boolean isPaymentCompleted() {
 
         try {
 
-            wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(paymentCompleted));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(paymentCompleted));
 
             return true;
 
@@ -107,31 +103,23 @@ public class OrderDetailPage {
 
     public String getPaymentStatus() {
 
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        paymentStatusValue
-                )
-        ).getText();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(paymentStatusValue))
+                .getText();
     }
 
-    // Lấy trạng thái đơn hàng
+    // lấy trạng thái đơn hàng
     public String getOrderStatus() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(orderStatus)
-        ).getText().trim();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(orderStatus)).getText().trim();
     }
 
-    // Lấy phương thức thanh toán
+    // lấy phương thức thanh toán
     public String getPaymentMethod() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(paymentMethod)
-        ).getText().trim();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(paymentMethod)).getText().trim();
     }
 
-    // Kiểm tra mục trạng thái thanh toán có hiển thị không
+    // kiểm tra mục trạng thái thanh toán có hiển thị không
     public boolean isPaymentStatusDisplayed() {
-        for (WebElement element :
-                driver.findElements(paymentStatusItem)) {
+        for (WebElement element : driver.findElements(paymentStatusItem)) {
             if (element.isDisplayed()) {
                 return true;
             }
@@ -139,46 +127,39 @@ public class OrderDetailPage {
         return false;
     }
 
-    // Lấy địa chỉ nhận hàng, loại bỏ nhãn "Địa chỉ:"
+    // lấy địa chỉ nhận hàng, loại bỏ chữ địa chỉ
     public String getShippingAddress() {
-        String text = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(
-                        shippingAddress
-                )
-        ).getText().trim();
+        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(shippingAddress))
+                .getText().trim();
 
         return text.replaceFirst(
-                "^Địa chỉ:\\s*", ""
-        ).trim();
+                "^Địa chỉ:\\s*", "").trim();
     }
 
-    // Lấy danh sách tên sản phẩm
+    // lấy danh sách tên sản phẩm
     public List<String> getProductNames() {
         return getTexts(productNames);
     }
 
-    // Lấy danh sách số lượng sản phẩm
+    // lấy danh sách số lượng sản phẩm
     public List<String> getProductQuantities() {
         return getTexts(productQuantities);
     }
 
-    // Lấy thành tiền từng sản phẩm
+    // lấy thành tiền từng sản phẩm
     public List<String> getProductSubtotals() {
         return getTexts(productSubtotals);
     }
 
-    // Lấy tổng tiền cuối cùng
+    // lấy tổng tiền cuối cùng
     public String getFinalAmount() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(finalAmount)
-        ).getText().trim();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(finalAmount))
+                .getText().trim();
     }
 
-    // Phương thức dùng chung để lấy danh sách text
+    // phương thức dùng chung để lấy danh sách text
     private List<String> getTexts(By locator) {
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator)
-        );
+        wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
 
         List<String> texts = new ArrayList<>();
 
@@ -190,9 +171,8 @@ public class OrderDetailPage {
     }
 
     public String getOrderCode() {
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(orderCodeValue)
-        ).getText().trim();
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(orderCodeValue))
+                .getText().trim();
 
     }
 
@@ -203,8 +183,7 @@ public class OrderDetailPage {
 
     //nhấn nút huỷ đơn
     public void clickCancelOrderButton() {
-        wait.until(
-                ExpectedConditions.elementToBeClickable(cancelOrderButton)).click();
+        wait.until(ExpectedConditions.elementToBeClickable(cancelOrderButton)).click();
     }
 
     //chờ hợp thoại xác nhân
@@ -227,8 +206,7 @@ public class OrderDetailPage {
                                 + "XPathResult.FIRST_ORDERED_NODE_TYPE, null"
                                 + ").singleNodeValue;"
                                 + "return element ? element.textContent.trim() : null;",
-                        xpath
-                );
+                        xpath);
 
                 return result != null
                         && expectedStatus.equals(result.toString().trim());
@@ -259,7 +237,7 @@ public class OrderDetailPage {
             return null;
         }
         try {
-            java.net.URI uri = java.net.URI.create(currentUrl);
+            URI uri = URI.create(currentUrl);
             String query = uri.getRawQuery();
             if (query == null || query.isBlank()) {
                 return null;
